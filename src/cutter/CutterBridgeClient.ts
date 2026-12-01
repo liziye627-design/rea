@@ -629,6 +629,12 @@ export class CutterBridgeClient {
         throw new AnalysisInputError(
           "cutter_command",
           {
+            conformsToInputContract: true,
+            userMessage:
+              "Cutter's active document generation changed before the command started.",
+            remediationAction:
+              "Call list_cutter_sessions and retry with the current document_generation.",
+            related: { operations: ["list_cutter_sessions"] },
             diagnostics: {
               session_id: input.sessionId,
               expected_generation: input.expectedGeneration,
@@ -643,7 +649,7 @@ export class CutterBridgeClient {
               path: ["expected_generation"],
               reason: "invalid_value",
               message:
-                "Cutter's active document generation changed. List sessions again and select the current generation.",
+                "Cutter's active document generation changed. List sessions again with list_cutter_sessions and select the current generation.",
             },
           ],
         );
@@ -862,6 +868,7 @@ export class CutterBridgeClient {
           remediationAction:
             "Call list_cutter_sessions and retry with an available session_id.",
           conformsToInputContract: true,
+          related: { operations: ["list_cutter_sessions"] },
         },
         [
           {

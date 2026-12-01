@@ -256,7 +256,7 @@ export class CutterBridgeService {
                 : []),
             ...(output.documentGeneration === null
               ? [
-                  "The bridge did not report the document generation after this command; list Cutter sessions again before selecting an expected_generation.",
+                  "The bridge did not report the document generation after this command; list Cutter sessions again with list_cutter_sessions before selecting an expected_generation.",
                 ]
               : []),
           ],
