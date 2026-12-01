@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_MEMORY_PROTECTION_PROVIDER = Object.freeze({
+  id: "rea-firmware-memory-protection",
+  name: "REA firmware MPU and PMP memory protection rewriter",
+  version: "1",
+} as const);

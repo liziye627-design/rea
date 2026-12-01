@@ -5,7 +5,12 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareMemoryProtectionSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareMemoryProtectionSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
+import {
+  firmwareMemoryProtectionReportSchema,
+  rewriteFirmwareMemoryProtectionInputSchema,
+} from "../../domain/firmware/firmwareMemoryProtection.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
 import {
@@ -658,6 +663,48 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "rewrite_firmware_memory_protection",
+    availability: "standalone",
+    cli: true,
+    ...toolContractMetadata(
+      "rewrite_firmware_memory_protection",
+      evidenceEffects,
+    ),
+    kind: "native-provider",
+    description:
+      "Decode bare-metal ARMv7-M PMSAv7 MPU (RNR/RBAR/RASR/CTRL), ARMv8-M PMSAv8 MPU (RBAR/RLAR/MAIR0/MAIR1 and Non-Secure 0xE002ED90 alias), and RISC-V Machine-Mode PMP CSR (pmpcfg0..15 / pmpaddr0..63 in OFF, TOR, NA4, and NAPOT modes with L lock bit) configurations from a local firmware binary at an explicit base_address, audit security/hardware anomalies (W^X writable+executable regions, overlapping regions, unaligned MPU bases, unlocked M-mode PMP bypass, missing DSB+ISB barriers), and lift them into C11 and #![no_std] Embedded Rust without opening a session or executing code. Optional svd_xml binds covered MMIO peripheral spans within max_svd_xml_nodes and max_svd_expanded_chars. Complete detail returns generated_sources and all regions and anomalies inline; summary (or omitted detail over the agent result budget) retains complete Evidence for inspect_analysis_view kind firmware-memory-protection (collections regions, anomalies) or evidence-json.",
+    inputSchema: rewriteFirmwareMemoryProtectionInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareMemoryProtectionReportSchema,
+      firmwareMemoryProtectionSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Decode Cortex-M4 MPU regions, audit W^X anomalies, and lift to C11 and Rust",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "arm-thumb",
+          base_address: "0x08000000",
+          target_language: "both",
+        },
+      },
+      {
+        title:
+          "Decode RISC-V PMP TOR/NAPOT entries and return a bounded summary",
+        input: {
+          path: "/artifacts/riscv_boot.bin",
+          architecture: "riscv32",
+          base_address: "0x80000000",
+          target_language: "rust",
           detail: "summary",
         },
       },

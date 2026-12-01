@@ -125,15 +125,22 @@ const ownerFirstPage = (evidence: Evidence): JsonValue | undefined =>
                     offset: 0,
                     limit: 64,
                   }
-                : evidence.operation === "inspect_labview_artifact"
+                : evidence.operation === "rewrite_firmware_memory_protection"
                   ? {
-                      kind: "labview-artifact",
-                      collection: "blocks",
+                      kind: "firmware-memory-protection",
+                      collection: "regions",
                       offset: 0,
                       limit: 64,
                     }
-                  : isNativeInventoryOperation(evidence.operation)
-                    ? { kind: "native-inventory", offset: 0, limit: 64 }
-                    : isNativeObservationOperation(evidence.operation)
-                      ? { kind: "native-observation", offset: 0, limit: 64 }
-                      : undefined;
+                  : evidence.operation === "inspect_labview_artifact"
+                    ? {
+                        kind: "labview-artifact",
+                        collection: "blocks",
+                        offset: 0,
+                        limit: 64,
+                      }
+                    : isNativeInventoryOperation(evidence.operation)
+                      ? { kind: "native-inventory", offset: 0, limit: 64 }
+                      : isNativeObservationOperation(evidence.operation)
+                        ? { kind: "native-observation", offset: 0, limit: 64 }
+                        : undefined;

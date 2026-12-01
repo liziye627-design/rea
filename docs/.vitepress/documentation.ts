@@ -439,6 +439,11 @@ export const documentationSections = [
         route: "/firmware-vector-tables",
       },
       {
+        text: "Bare-metal MPU and PMP memory protection reconstruction",
+        source: "guides/firmware/firmware-memory-protection.md",
+        route: "/firmware-memory-protection",
+      },
+      {
         text: "Android OTA update payloads",
         source: "guides/firmware/android-ota-payload.md",
         route: "/android-ota-payload",

@@ -1393,6 +1393,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-memory-protection": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareMemoryProtectionMcpCli.test.ts",
+        "decodes ARMv7-M MPU and RISC-V PMP regions and lifts to C11 and Rust with CLI and advertised MCP parity",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/memoryProtection/FirmwareMemoryProtectionProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareMemoryProtectionService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-harmony-application": inProcess(
     covered(
       test(

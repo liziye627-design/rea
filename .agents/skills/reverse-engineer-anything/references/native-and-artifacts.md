@@ -954,6 +954,14 @@ to decode ARM M-profile exception/IRQ tables for the raw-image variant names
 or RISC-V `mtvec` jump slots, flag clear Thumb bit-0 anomalies and shared dummy
 handlers, and optionally bind CMSIS-SVD `<interrupt>` names via `svd_xml`.
 See [firmware vector tables](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-vector-tables.md).
+To decode bare-metal ARMv7-M PMSAv7 MPU, ARMv8-M PMSAv8 MPU, and RISC-V PMP CSR
+memory protection tables (`arm-thumb`, `arm-a32`, `riscv32`, `riscv64`), audit
+W^X and overlap anomalies, and lift initialization code into C11 and `#![no_std]`
+Rust without executing code, use `rewrite_firmware_memory_protection`
+(`rea rewrite-firmware-memory-protection PATH --architecture ARCH --base-address HEX`);
+page retained `regions` and `anomalies` with `inspect_analysis_view` kind
+`firmware-memory-protection`. See
+[bare-metal MPU and PMP memory protection reconstruction](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-memory-protection.md).
 For ESP32/ESP8266 flash dumps or carved `partitions/nvs.bin` files (`esp-nvs`), use
 `inspect_esp_nvs` (`rea inspect-esp-nvs PATH [--partition-offset N] [--partition-bytes N]`)
 to decode ESP-IDF v1/v2 Non-Volatile Storage pages, CRC32 checksums, namespaces,

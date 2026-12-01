@@ -693,4 +693,63 @@ export const registerBinaryDiagnosticsCommands = (
       "rea-firmware-vector-table",
     ),
   );
+  registerContractCommand(
+    cli,
+    logger,
+    contract("rewrite_firmware_memory_protection"),
+    {
+      description:
+        "Decode bare-metal ARM MPU and RISC-V PMP hardware memory protection regions, audit W^X/overlap anomalies, and lift to C11 and #![no_std] Rust without executing code",
+      positionals: ["path"],
+      callerPaths: ["path"],
+      evidenceDelivery: true,
+      fields: {
+        path: { description: "Local firmware binary or bare-metal boot slice" },
+        architecture: {
+          description: "Target ISA: arm-thumb, arm-a32, riscv32, or riscv64",
+        },
+        base_address: {
+          description: "Hex load base address for file offset 0",
+        },
+        mpu_architecture_variant: {
+          description:
+            "ARM Cortex-M MPU layout: auto, armv7m_pmsav7, or armv8m_pmsav8",
+        },
+        target_language: {
+          description: "Synthesized output language(s): c11, rust, or both",
+        },
+        scan_offset: {
+          description: "Instruction scan start byte offset in the file",
+        },
+        max_scan_bytes: {
+          description: "Maximum instruction bytes examined from scan_offset",
+        },
+        max_items: {
+          description:
+            "Maximum reconstructed protection regions and anomalies admitted",
+        },
+        max_representation_bytes: {
+          description: "Maximum synthesized C11 and Rust source bytes",
+        },
+        svd_xml: {
+          description:
+            "Optional CMSIS-SVD XML text for peripheral coverage annotation",
+        },
+        max_svd_xml_nodes: {
+          description: "Maximum XML nodes admitted when parsing svd_xml",
+        },
+        max_svd_expanded_chars: {
+          description: "Maximum expanded XML entity characters in svd_xml",
+        },
+        max_file_bytes: { description: "Maximum input file size in bytes" },
+      },
+    },
+    deliverWithService(
+      async () =>
+        (
+          await import("../composition/binaryDiagnostics/firmwareMemoryProtection.js")
+        ).createFirmwareMemoryProtectionService(),
+      "rea-firmware-memory-protection",
+    ),
+  );
 };
