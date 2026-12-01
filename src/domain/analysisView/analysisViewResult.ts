@@ -72,6 +72,11 @@ import {
   espNvsViewRequestSchema,
 } from "./espNvsView.js";
 import {
+  firmwareStartupIsrsSummarySchema,
+  firmwareStartupIsrsViewItemsSchema,
+  firmwareStartupIsrsViewRequestSchema,
+} from "./firmwareStartupIsrsView.js";
+import {
   firmwareVectorTableSummarySchema,
   firmwareVectorTableViewItemsSchema,
   firmwareVectorTableViewRequestSchema,
@@ -242,6 +247,7 @@ import { desktopApplicationSummaryViewResultSchema } from "./summarySchemas/desk
 import { devicetreeSummaryViewResultSchema } from "./summarySchemas/devicetreeSummarySchema.js";
 import { evtxArchiveSummaryViewResultSchema } from "./summarySchemas/evtxArchiveSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "./summarySchemas/espNvsSummarySchema.js";
+import { firmwareStartupIsrsSummaryViewResultSchema } from "./summarySchemas/firmwareStartupIsrsSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "./summarySchemas/firmwareVectorTableSummarySchema.js";
 import { labviewArtifactSummaryViewResultSchema } from "./summarySchemas/labviewArtifactSummarySchema.js";
 import {
@@ -373,6 +379,7 @@ export {
   desktopApplicationSummaryViewResultSchema,
   devicetreeSummaryViewResultSchema,
   espNvsSummaryViewResultSchema,
+  firmwareStartupIsrsSummaryViewResultSchema,
   firmwareVectorTableSummaryViewResultSchema,
   labviewArtifactSummaryViewResultSchema,
   elfDependenciesSummaryViewResultSchema,
@@ -456,6 +463,7 @@ const viewResultBase = {
     "inspect_devicetree",
     "inspect_esp_nvs",
     "inspect_firmware_vector_table",
+    "synthesize_firmware_startup_and_isrs",
     "inspect_labview_artifact",
     "inspect_byte_entropy",
     "inspect_native_exports",
@@ -836,6 +844,7 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     devicetreeSummaryViewResultSchema,
     evtxArchiveSummaryViewResultSchema,
     espNvsSummaryViewResultSchema,
+    firmwareStartupIsrsSummaryViewResultSchema,
     firmwareVectorTableSummaryViewResultSchema,
     labviewArtifactSummaryViewResultSchema,
     uefiFirmwareSummaryViewResultSchema,
@@ -917,6 +926,14 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     view: firmwareVectorTableViewRequestSchema,
     vector_table: firmwareVectorTableSummarySchema,
     items: firmwareVectorTableViewItemsSchema,
+  }),
+  z.strictObject({
+    ...viewResultBase,
+    kind: z.literal("firmware-startup-isrs"),
+    parent_operation: z.literal("synthesize_firmware_startup_and_isrs"),
+    view: firmwareStartupIsrsViewRequestSchema,
+    startup_and_isrs: firmwareStartupIsrsSummarySchema,
+    items: firmwareStartupIsrsViewItemsSchema,
   }),
   z.strictObject({
     ...viewResultBase,

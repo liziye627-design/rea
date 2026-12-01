@@ -1393,6 +1393,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-startup-isrs": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareStartupIsrsMcpCli.test.ts",
+        "synthesizes STM32 linker.ld, memory.x, C11 startup, and cortex-m-rt Rust with CLI and advertised MCP parity",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/startupIsrs/FirmwareStartupIsrsProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareStartupIsrsService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-harmony-application": inProcess(
     covered(
       test(

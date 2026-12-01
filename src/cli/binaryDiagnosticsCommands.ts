@@ -693,4 +693,74 @@ export const registerBinaryDiagnosticsCommands = (
       "rea-firmware-vector-table",
     ),
   );
+  registerContractCommand(
+    cli,
+    logger,
+    contract("synthesize_firmware_startup_and_isrs"),
+    {
+      description:
+        "Synthesize GNU LD linker.ld, memory.x, C11 startup/vectors, and #![no_std] Rust runtime/ISR skeletons from a bare-metal firmware image",
+      positionals: ["path"],
+      callerPaths: ["path"],
+      evidenceDelivery: true,
+      fields: {
+        path: { description: "Local firmware binary or flash image" },
+        architecture: {
+          description:
+            "Target profile: armv6-m, armv7-m, armv7e-m, armv8-m.base, armv8-m.main, armv8.1-m.main, or riscv",
+        },
+        base_address: {
+          description: "32-bit hex load base address for file offset 0",
+        },
+        vector_table_offset: {
+          description: "4-byte aligned byte offset of the vector/trap table",
+        },
+        boot_entry_offset: {
+          description:
+            "Optional 2-byte aligned byte offset of _start / Reset_Handler",
+        },
+        target_language: {
+          description: "Synthesized runtime language(s): c11, rust, or both",
+        },
+        max_vector_entries: {
+          description: "Maximum 32-bit vector/trap slots to decode",
+        },
+        max_boot_scan_bytes: {
+          description:
+            "Maximum instruction bytes scanned inside Reset_Handler / _start",
+        },
+        max_isr_handlers: {
+          description:
+            "Maximum distinct exception/IRQ handler entry points synthesized",
+        },
+        max_isr_scan_bytes: {
+          description:
+            "Maximum instruction bytes inspected per ISR entry point",
+        },
+        max_representation_bytes: {
+          description:
+            "Maximum synthesized linker/C11/Rust representation bytes",
+        },
+        svd_xml: {
+          description:
+            "Optional CMSIS-SVD XML text for IRQ and peripheral register names",
+        },
+        max_svd_xml_nodes: {
+          description: "Maximum XML nodes admitted when parsing svd_xml",
+        },
+        max_svd_expanded_chars: {
+          description:
+            "Maximum cumulative CMSIS-SVD interrupt and register characters",
+        },
+        max_file_bytes: { description: "Maximum input file size in bytes" },
+      },
+    },
+    deliverWithService(
+      async () =>
+        (
+          await import("../composition/binaryDiagnostics/firmwareStartupIsrs.js")
+        ).createFirmwareStartupIsrsService(),
+      "rea-firmware-startup-isrs",
+    ),
+  );
 };

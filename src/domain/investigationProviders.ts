@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_STARTUP_ISRS_PROVIDER = Object.freeze({
+  id: "rea-firmware-startup-isrs",
+  name: "REA firmware startup and ISR synthesizer",
+  version: "1",
+} as const);

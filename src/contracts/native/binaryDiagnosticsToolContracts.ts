@@ -5,6 +5,7 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareStartupIsrsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareStartupIsrsSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
@@ -109,6 +110,10 @@ import {
   espNvsReportSchema,
   inspectEspNvsInputSchema,
 } from "../../domain/firmware/espNvs.js";
+import {
+  firmwareStartupIsrsReportSchema,
+  synthesizeFirmwareStartupAndIsrsInputSchema,
+} from "../../domain/firmware/firmwareStartupIsrs.js";
 import {
   firmwareVectorTableSchema,
   inspectFirmwareVectorTableInputSchema,
@@ -658,6 +663,48 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "synthesize_firmware_startup_and_isrs",
+    cli: true,
+    ...toolContractMetadata(
+      "synthesize_firmware_startup_and_isrs",
+      evidenceEffects,
+    ),
+    kind: "native-provider",
+    description:
+      "Reconstruct bare-metal startup initialization, Flash/SRAM memory layout, GNU LD linker.ld, cortex-m-rt/riscv-rt memory.x, C11 startup/vector source (startup_reconstructed.c), and #![no_std] Rust runtime/ISR bindings (firmware_rt.rs) from an ARM M-profile (armv6-m, armv7-m, armv7e-m, armv8-m.base, armv8-m.main, armv8.1-m.main) or RISC-V (riscv) firmware image at an explicit base_address without opening a session or executing code. Lifts Reset_Handler / _start stages including InitialSP/sp, RISC-V __global_pointer$ (gp), SCB->CPACR / mstatus.FS FPU enablement, SCB->VTOR / mtvec configuration, .data Flash-to-SRAM copy loops (_sidata, _sdata, _edata), .bss zero-initialization loops (_sbss, _ebss), and SystemInit/main boot calls, then classifies each distinct vector handler (infinite_trap_stub, return_stub, active_isr, out_of_image) and recovers peripheral IRQ-acknowledge MMIO writes. Optional svd_xml binds external IRQ names and peripheral/register addresses within max_svd_xml_nodes and max_svd_expanded_chars. Complete detail returns generated_project and all startup/ISR records inline; summary (or omitted detail over the agent result budget) retains complete Evidence for inspect_analysis_view kind firmware-startup-isrs (collections startup_stages, isr_handlers, anomalies) or evidence-json.",
+    inputSchema: synthesizeFirmwareStartupAndIsrsInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareStartupIsrsReportSchema,
+      firmwareStartupIsrsSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Synthesize linker.ld, memory.x, C11 startup, and cortex-m-rt Rust from an STM32 image",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "armv7e-m",
+          base_address: "0x08000000",
+          target_language: "both",
+        },
+      },
+      {
+        title:
+          "Retain reconstructed RISC-V startup and ISR bindings and return a bounded summary",
+        input: {
+          path: "/artifacts/rv32_fw.bin",
+          architecture: "riscv",
+          base_address: "0x80000000",
+          boot_entry_offset: 64,
+          target_language: "rust",
           detail: "summary",
         },
       },

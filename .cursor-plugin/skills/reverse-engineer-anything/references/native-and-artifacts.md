@@ -954,6 +954,8 @@ to decode ARM M-profile exception/IRQ tables for the raw-image variant names
 or RISC-V `mtvec` jump slots, flag clear Thumb bit-0 anomalies and shared dummy
 handlers, and optionally bind CMSIS-SVD `<interrupt>` names via `svd_xml`.
 See [firmware vector tables](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-vector-tables.md).
+To reconstruct `Reset_Handler` / `_start` `.data` and `.bss` loops, Flash/SRAM linker scripts (`linker.ld` and `memory.x`), C11 startup/vector tables, and `#![no_std]` `cortex-m-rt` / `riscv-rt` ISR skeletons with peripheral IRQ-acknowledge recovery, use `synthesize_firmware_startup_and_isrs` (`rea synthesize-firmware-startup-and-isrs PATH --architecture ARCH --base-address HEX`).
+See [bare-metal startup and ISR synthesis](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-startup-and-isrs.md).
 For ESP32/ESP8266 flash dumps or carved `partitions/nvs.bin` files (`esp-nvs`), use
 `inspect_esp_nvs` (`rea inspect-esp-nvs PATH [--partition-offset N] [--partition-bytes N]`)
 to decode ESP-IDF v1/v2 Non-Volatile Storage pages, CRC32 checksums, namespaces,

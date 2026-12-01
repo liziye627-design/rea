@@ -439,6 +439,11 @@ export const documentationSections = [
         route: "/firmware-vector-tables",
       },
       {
+        text: "Bare-metal startup, linker layout, and ISR synthesis",
+        source: "guides/firmware/firmware-startup-and-isrs.md",
+        route: "/firmware-startup-and-isrs",
+      },
+      {
         text: "Android OTA update payloads",
         source: "guides/firmware/android-ota-payload.md",
         route: "/android-ota-payload",
