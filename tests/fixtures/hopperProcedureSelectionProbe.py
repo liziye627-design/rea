@@ -25,9 +25,12 @@ class Segment:
         # 0x40b000 models an import address-table slot outside every procedure.
         return procedure if 0x401000 <= address < 0x402000 else None
 class Document:
-    def __init__(self):
+    def __init__(self, doc_name="sample.bin"):
         self.names = []
         self.cursor = 0x401004
+        self._doc_name = doc_name
+    def getDocumentName(self):
+        return self._doc_name
     def getCurrentAddress(self):
         return self.cursor
     def getAddressForName(self, name):
@@ -80,4 +83,26 @@ for selector in ["0x40b000", "CloseHandle"]:
 # An omitted selector reads the cursor, here parked outside every procedure.
 document.cursor = 0x40B000
 select("<cursor>", None)
-print(json.dumps({"results": results, "incoming": incoming, "name_lookups": document.names}))
+
+other_document = Document("other.bin")
+class DocumentProvider:
+    @classmethod
+    def getAllDocuments(cls):
+        return [document, other_document]
+    @classmethod
+    def getCurrentDocument(cls):
+        return document
+bridge["Document"] = DocumentProvider
+bridge["_hopper_api"] = None
+bridge["_rea_session_document"] = document
+documents = {}
+for requested in ["nosuchdoc", "other.bin"]:
+    try:
+        bridge["_document"](requested)
+    except Exception as error:
+        documents[requested] = {
+            "diagnostic_type": bridge["_diagnostic_type"](error),
+            "message": str(error),
+            "diagnostic": bridge["_safe_diagnostic"](error),
+        }
+print(json.dumps({"results": results, "incoming": incoming, "documents": documents, "name_lookups": document.names}))

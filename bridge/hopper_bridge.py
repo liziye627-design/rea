@@ -218,6 +218,10 @@ class CapabilityUnavailableError(Exception):
 class InvalidRequestError(Exception):
     """Caller input failed bridge request or operation validation."""
 
+    def __init__(self, message, field=None):
+        super().__init__(message)
+        self.field = field
+
 
 class SelectorNotFoundError(InvalidRequestError):
     """A valid selector did not resolve in the current Hopper document.
@@ -384,8 +388,11 @@ def _document(name=None):
         if session_document.getDocumentName() == name:
             return session_document
         if any(candidate.getDocumentName() == name for candidate in documents):
-            raise InvalidRequestError("Hopper document belongs to another target; use open_binary to select that target")
-        raise InvalidRequestError("Unknown Hopper document")
+            raise InvalidRequestError(
+                "Hopper document belongs to another target; use open_binary to select that target",
+                field="document",
+            )
+        raise InvalidRequestError("Unknown Hopper document", field="document")
     return session_document
 
 
@@ -1797,6 +1804,9 @@ def _safe_diagnostic(error):
     selector = getattr(error, "selector", None)
     if diagnostic_type == "selector_not_found" and selector is not None:
         diagnostic["selector"] = selector
+    field = getattr(error, "field", None)
+    if diagnostic_type == "invalid_request" and field is not None:
+        diagnostic["field"] = field
     return diagnostic
 
 

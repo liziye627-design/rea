@@ -439,11 +439,9 @@ const withRequestContext = (
           : error.stage,
     });
   if (error instanceof HopperRemoteError)
-    return new HopperRemoteError(error.code, error.safeMessage, {
-      ...error,
-      cause: error.cause,
-      operation: error.operation ?? entry.method,
-      requestId: error.requestId ?? entry.id,
-    });
+    return error.withRequestAttribution(
+      error.operation ?? entry.method,
+      error.requestId ?? entry.id,
+    );
   return error;
 };

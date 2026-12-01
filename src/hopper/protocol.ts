@@ -38,6 +38,7 @@ const remoteErrorSchema = z
     message: z.string(),
     type: z.enum(HOPPER_DIAGNOSTIC_TYPES).default("remote"),
     selector: selectorResolutionSchema.optional(),
+    field: z.enum(["document"]).optional(),
   })
   .strict();
 
@@ -129,6 +130,7 @@ const hopperRemoteError = (
   new HopperRemoteError(error.code, error.message, {
     diagnosticType: error.type,
     ...(error.selector === undefined ? {} : { selector: error.selector }),
+    ...(error.field === undefined ? {} : { field: error.field }),
   });
 
 /** Project a parsed response into its result or expected remote failure. */

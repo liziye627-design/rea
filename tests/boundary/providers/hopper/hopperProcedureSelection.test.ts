@@ -23,6 +23,7 @@ import { analysisClientFailureForOperation } from "../../../../src/providers/Ana
 interface ProbeOutput {
   readonly results: Readonly<Record<string, Record<string, JsonValue>>>;
   readonly incoming: Readonly<Record<string, JsonValue>>;
+  readonly documents: Readonly<Record<string, Record<string, JsonValue>>>;
   readonly name_lookups: readonly string[];
 }
 
@@ -39,7 +40,7 @@ beforeAll(async () => {
     new URL("../../../../bridge/hopper_bridge.py", import.meta.url),
   );
   const { stdout } = await promisify(execFile)(
-    "python3",
+    process.platform === "win32" ? "python" : "python3",
     ["-I", "-S", fixture, bridge],
     { timeout: 3_000 },
   );
@@ -54,20 +55,23 @@ const replyLine = (error: JsonValue | undefined) =>
  * Carry one bridge diagnostic through the wire parser, the client's response
  * projection and operation attribution.
  */
-const procedureReferencesFailure = (selector: string) => {
-  const message = hopperReplyEnvelope.parse(
-    replyLine(observed.results[selector]?.diagnostic),
-  );
+const bridgeOperationFailure = (
+  diagnostic: JsonValue | undefined,
+  operation: string,
+) => {
+  const message = hopperReplyEnvelope.parse(replyLine(diagnostic));
   if (!message.ok) throw message.error;
   if ("event" in message.value) throw new Error("Expected a Hopper response");
   const parsed = responseResult(message.value);
   if (parsed.ok) throw new Error("Expected a Hopper remote failure");
-  return analysisClientFailureForOperation(
-    parsed.error,
-    "hopper",
+  return analysisClientFailureForOperation(parsed.error, "hopper", operation);
+};
+
+const procedureReferencesFailure = (selector: string) =>
+  bridgeOperationFailure(
+    observed.results[selector]?.diagnostic,
     "procedure_references",
   );
-};
 
 it("Hopper preserves named-entry selection and explicit address containment", () => {
   for (const selector of ["entry", "alias_entry", "0x401004", "401004"])
@@ -289,4 +293,70 @@ it("Hopper answers incoming references and callers of an address outside every p
         selector: { source: "symbol", address: "0x40b000" },
       },
     });
+});
+
+it("Hopper directs unresolved xrefs names to list_names and names document and list_documents on unknown documents", () => {
+  const xrefsMiss = projectAnalysisError(
+    bridgeOperationFailure(observed.results.missing_fn?.diagnostic, "xrefs"),
+  );
+  expect(xrefsMiss).toMatchObject({
+    code: "invalid_request",
+    category: "invalid_input",
+    remediation: {
+      action: expect.stringContaining("search_procedures or list_names"),
+    },
+    details: {
+      operation: "xrefs",
+      diagnostic_type: "selector_not_found",
+      selector: { value: "missing_fn", source: "unresolved" },
+      related_operations: ["search_procedures", "list_names"],
+    },
+  });
+
+  expect(observed.documents.nosuchdoc?.diagnostic).toEqual({
+    code: -32000,
+    type: "invalid_request",
+    message: "Unknown Hopper document",
+    field: "document",
+  });
+  const unknownDoc = projectAnalysisError(
+    bridgeOperationFailure(observed.documents.nosuchdoc?.diagnostic, "xrefs"),
+  );
+  expect(unknownDoc).toMatchObject({
+    code: "invalid_request",
+    category: "invalid_input",
+    remediation: {
+      action: expect.stringContaining("list_documents"),
+    },
+    details: {
+      operation: "xrefs",
+      diagnostic_type: "invalid_request",
+      related_operations: ["list_documents"],
+      issues: [
+        {
+          path: ["document"],
+          reason: "invalid_value",
+          message: "Unknown Hopper document",
+        },
+      ],
+    },
+  });
+
+  const otherDoc = projectAnalysisError(
+    bridgeOperationFailure(
+      observed.documents["other.bin"]?.diagnostic,
+      "xrefs",
+    ),
+  );
+  expect(otherDoc).toMatchObject({
+    code: "invalid_request",
+    category: "invalid_input",
+    remediation: {
+      action: expect.stringContaining("list_documents"),
+    },
+    details: {
+      related_operations: ["list_documents", "open_binary"],
+      issues: [{ path: ["document"], reason: "invalid_value" }],
+    },
+  });
 });

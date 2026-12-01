@@ -297,6 +297,23 @@ describe("one name selector resolves the same way for every native operation", (
         details: {
           diagnostic_type: "selector_not_found",
           selector: { value: "missing_fn", source: "unresolved" },
+          related_operations: ["search_procedures", "list_procedures"],
+        },
+      },
+    });
+    expect(
+      await call(hopperShaped([]), "xrefs", {
+        address: "missing_fn",
+      }),
+    ).toMatchObject({
+      error: {
+        remediation: {
+          action: expect.stringContaining("search_procedures or list_names"),
+        },
+        details: {
+          diagnostic_type: "selector_not_found",
+          selector: { value: "missing_fn", source: "unresolved" },
+          related_operations: ["search_procedures", "list_names"],
         },
       },
     });

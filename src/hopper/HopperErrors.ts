@@ -305,12 +305,15 @@ export const HOPPER_DIAGNOSTIC_TYPES = [
 
 export type HopperDiagnosticType = (typeof HOPPER_DIAGNOSTIC_TYPES)[number];
 
+export type HopperRemoteErrorField = "document";
+
 /** Hopper's JSON-RPC endpoint returned an expected remote error response. */
 export interface HopperRemoteErrorContext extends AnalysisErrorOptions {
   readonly diagnosticType?: HopperDiagnosticType | undefined;
   readonly operation?: string | undefined;
   readonly requestId?: number | undefined;
   readonly selector?: HopperSelectorResolution | undefined;
+  readonly field?: HopperRemoteErrorField | undefined;
 }
 
 /**
@@ -335,6 +338,28 @@ interface HopperSelectorMissRecovery {
   readonly operations: readonly string[];
 }
 
+/** Hopper operations whose selector accepts any symbol or data label, not only procedures. */
+const HOPPER_ADDRESS_SELECTOR_OPERATIONS: ReadonlySet<string> = new Set([
+  "xrefs",
+  "address_name",
+  "comment",
+  "inline_comment",
+  "goto_address",
+  "next_address",
+  "prev_address",
+  "read_bytes",
+  "address_to_file_offset",
+  "resolve_containing_procedure",
+  "list_strings",
+  "list_names",
+  "set_address_name",
+  "set_addresses_names",
+  "set_comment",
+  "set_inline_comment",
+  "set_bookmark",
+  "unset_bookmark",
+]);
+
 /**
  * The recovery for a selector miss, naming operations by contract name; each
  * adapter renders its own spelling. A name Hopper resolves outside every
@@ -343,14 +368,25 @@ interface HopperSelectorMissRecovery {
  */
 const hopperSelectorMissRecovery = (
   selector: HopperSelectorResolution | undefined,
+  operation?: string,
 ): HopperSelectorMissRecovery => {
   const inventory =
     "Choose an observed procedure name or entry address from the current Hopper document; search_procedures or list_procedures reports them.";
-  if (selector === undefined || selector.source === "unresolved")
+  if (selector === undefined || selector.source === "unresolved") {
+    if (
+      operation !== undefined &&
+      HOPPER_ADDRESS_SELECTOR_OPERATIONS.has(operation)
+    )
+      return {
+        remediation:
+          "Find an observed name or address in the current Hopper document with search_procedures or list_names, then retry. An inventory miss leaves the symbol's presence in the artifact unknown.",
+        operations: ["search_procedures", "list_names"],
+      };
     return {
       remediation: `${inventory} An inventory miss leaves the function's presence in the artifact unknown.`,
       operations: ["search_procedures", "list_procedures"],
     };
+  }
   if (selector.source === "symbol")
     return {
       remediation: `Name ${selector.value} resolves to ${selector.address}, which is not inside a Hopper procedure, such as an import address-table slot or a data label. Only procedure_callers and incoming procedure_references answer such a symbol, with the procedures containing its references; xrefs with address ${selector.address} lists the referencing addresses.`,
@@ -362,12 +398,45 @@ const hopperSelectorMissRecovery = (
   };
 };
 
+const hopperDocumentMissRecovery = (
+  safeMessage: string,
+): HopperSelectorMissRecovery =>
+  safeMessage.includes("another target")
+    ? {
+        remediation:
+          "Call list_documents to inspect open Hopper documents, omit document to use the bound target's document, or call open_binary to select the other target.",
+        operations: ["list_documents", "open_binary"],
+      }
+    : {
+        remediation:
+          "Call list_documents for the open Hopper document's name, or omit document to use the bound target's document, then retry.",
+        operations: ["list_documents"],
+      };
+
+const hopperDefaultRemoteRelated = (
+  diagnosticType: HopperDiagnosticType,
+  selector: HopperSelectorResolution | undefined,
+  field: HopperRemoteErrorField | undefined,
+  safeMessage: string,
+  operation: string | undefined,
+): AnalysisErrorOptions["related"] => {
+  if (diagnosticType === "selector_not_found")
+    return {
+      operations: hopperSelectorMissRecovery(selector, operation).operations,
+    };
+  if (diagnosticType === "invalid_request" && field === "document")
+    return { operations: hopperDocumentMissRecovery(safeMessage).operations };
+  return undefined;
+};
+
 export class HopperRemoteError extends HopperError {
   readonly _tag = providerErrorTag("HopperRemoteError");
   readonly diagnosticType: HopperDiagnosticType;
   readonly operation: string | undefined;
   readonly requestId: number | undefined;
   readonly selector: HopperSelectorResolution | undefined;
+  readonly field: HopperRemoteErrorField | undefined;
+  readonly #explicitRelated: AnalysisErrorOptions["related"];
 
   constructor(
     readonly code: number,
@@ -379,17 +448,39 @@ export class HopperRemoteError extends HopperError {
       ...context,
       related:
         context.related ??
-        (diagnosticType === "selector_not_found"
-          ? {
-              operations: hopperSelectorMissRecovery(context.selector)
-                .operations,
-            }
-          : undefined),
+        hopperDefaultRemoteRelated(
+          diagnosticType,
+          context.selector,
+          context.field,
+          safeMessage,
+          context.operation,
+        ),
     });
+    this.#explicitRelated = context.related;
     this.diagnosticType = diagnosticType;
     this.operation = context.operation;
     this.requestId = context.requestId;
     this.selector = context.selector;
+    this.field = context.field;
+  }
+
+  /** Attach queue method/request identity while recomputing operation-scoped default recovery. */
+  withRequestAttribution(
+    operation: string | undefined,
+    requestId: number | undefined,
+  ): HopperRemoteError {
+    return new HopperRemoteError(this.code, this.safeMessage, {
+      cause: this.cause,
+      cleanup: this.cleanup,
+      capturedOutput: this.capturedOutput,
+      diagnostics: this.diagnostics,
+      related: this.#explicitRelated,
+      operation,
+      requestId,
+      diagnosticType: this.diagnosticType,
+      selector: this.selector,
+      field: this.field,
+    });
   }
 
   override providerRequest(): ProviderRequestFailure {
@@ -402,30 +493,51 @@ export class HopperRemoteError extends HopperError {
       reattribute: (operation, options) =>
         new HopperRemoteError(this.code, this.safeMessage, {
           ...options,
+          related:
+            options?.related !== this.related
+              ? options?.related
+              : this.#explicitRelated,
           operation,
           requestId: this.requestId,
           diagnosticType: this.diagnosticType,
           selector: this.selector,
+          field: this.field,
         }),
     };
   }
 
   override ownPresentation(): AnalysisErrorOwnPresentation {
     const lookupMiss = this.diagnosticType === "selector_not_found";
+    const documentMiss =
+      this.diagnosticType === "invalid_request" && this.field === "document";
     return {
       ...hopperRemoteClassification(this.diagnosticType),
       message: `Hopper ${this.operation ?? "analysis"} failed (${String(this.code)}, ${this.diagnosticType}): ${this.safeMessage}`,
       remediation: lookupMiss
-        ? hopperSelectorMissRecovery(this.selector).remediation
-        : this.diagnosticType === "invalid_request"
-          ? "Correct the reported address, document, or arguments and retry."
-          : "Review the Hopper diagnostic details and correct the request or target; run `rea doctor` if the provider itself is failing. Repeating the unchanged request is not expected to succeed.",
+        ? hopperSelectorMissRecovery(this.selector, this.operation).remediation
+        : documentMiss
+          ? hopperDocumentMissRecovery(this.safeMessage).remediation
+          : this.diagnosticType === "invalid_request"
+            ? "Correct the reported address, document, or arguments and retry."
+            : "Review the Hopper diagnostic details and correct the request or target; run `rea doctor` if the provider itself is failing. Repeating the unchanged request is not expected to succeed.",
       details: {
         stage: "analysis",
         provider_code: this.code,
         diagnostic_type: this.diagnosticType,
         ...(lookupMiss && this.selector !== undefined
           ? { selector: { ...this.selector } }
+          : {}),
+        ...(this.diagnosticType === "invalid_request" &&
+        this.field !== undefined
+          ? {
+              issues: [
+                {
+                  path: [this.field],
+                  reason: "invalid_value",
+                  message: this.safeMessage,
+                },
+              ],
+            }
           : {}),
         ...(this.operation === undefined ? {} : { operation: this.operation }),
         ...(this.requestId === undefined ? {} : { request_id: this.requestId }),
