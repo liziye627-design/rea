@@ -149,7 +149,6 @@ export const bindBrowserObservationTools = (
       // The comparison admits the raw request once: inline captures parse as
       // the comparison input, and retained references resolve first.
       admission: "application",
-      ...optional,
       run: (input) =>
         compareWebCaptureEvidence(browser, input, retention.evidenceById),
     },
@@ -160,7 +159,6 @@ export const bindBrowserObservationTools = (
     },
     compare_web_screenshots: {
       admission: "sdk",
-      ...optional,
       run: (input) => compareWebScreenshotEvidence(browser, input),
     },
   };

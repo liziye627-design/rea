@@ -25,6 +25,13 @@ export const FUNCTION_COMPARISON_PROFILE = createAnalysisProfile(
   { workflow_revision: 3 },
 );
 
+/** Canonical provider identity for deterministic web capture and screenshot comparisons. */
+export const WEB_COMPARISON_PROVIDER = {
+  id: "rea-cdp-browser",
+  name: "REA Chrome DevTools Protocol observation provider",
+  version: "2",
+} as const;
+
 const COMPARISON_EVIDENCE_IDENTITIES = {
   compare_artifacts: {
     predicate: "rea.artifact-comparison",
@@ -40,11 +47,7 @@ const COMPARISON_EVIDENCE_IDENTITIES = {
   },
   compare_web_screenshots: {
     predicate: "rea.web-screenshot-diff",
-    provider: {
-      id: "rea-cdp-browser",
-      name: "REA Chrome DevTools Protocol observation provider",
-      version: "2",
-    },
+    provider: WEB_COMPARISON_PROVIDER,
   },
 } as const;
 

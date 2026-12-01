@@ -300,6 +300,7 @@ export const BROWSER_TOOL_CONTRACTS = [
   },
   {
     name: "compare_web_captures",
+    availability: "standalone",
     cli: true,
     ...toolContractMetadata("compare_web_captures", evidenceEffects),
     description:
@@ -348,6 +349,7 @@ export const BROWSER_TOOL_CONTRACTS = [
   },
   {
     name: "compare_web_screenshots",
+    availability: "standalone",
     cli: true,
     ...toolContractMetadata("compare_web_screenshots", evidenceEffects),
     description:

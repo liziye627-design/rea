@@ -1,9 +1,12 @@
+import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import type { BrowserObservationPort } from "../ports/BrowserObservationPort.js";
 import {
   listBrowserTargets,
   inspectWebPage,
   analyzeWebBundle,
+  compareWebCaptureEvidence,
+  compareWebScreenshotEvidence,
 } from "./BrowserObservationService.js";
 import type { BrowserTargetList } from "../domain/browserObservationSchemas.js";
 import { parseEvidence } from "../domain/evidence.js";
@@ -476,3 +479,47 @@ it.each([
     expect(projectAnalysisError(error).category).toBe("timeout");
   },
 );
+
+it("validates and executes compare_web_captures and compare_web_screenshots without a CDP browser provider", async () => {
+  const invalidCapture = await compareWebCaptureEvidence(undefined, {});
+  expect(invalidCapture).toMatchObject({
+    ok: false,
+    error: { _tag: "AnalysisInputError", operation: "compare_web_captures" },
+  });
+
+  const inspection = passiveNetworkCapture();
+  const validCapture = await compareWebCaptureEvidence(undefined, {
+    before: { inspection },
+    after: { inspection },
+  });
+  expect(validCapture).toMatchObject({
+    ok: true,
+    value: {
+      operation: "compare_web_captures",
+      provider: { id: "rea-cdp-browser" },
+    },
+  });
+
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const artifact = {
+    bytes: png.length,
+    sha256: createHash("sha256").update(png).digest("hex"),
+    media_type: "image/png" as const,
+    data_base64: png.toString("base64"),
+  };
+  const validScreenshot = await compareWebScreenshotEvidence(undefined, {
+    before: artifact,
+    after: artifact,
+    channel_threshold: 0,
+  });
+  expect(validScreenshot).toMatchObject({
+    ok: true,
+    value: {
+      operation: "compare_web_screenshots",
+      provider: { id: "rea-cdp-browser" },
+    },
+  });
+});

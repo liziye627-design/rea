@@ -18,20 +18,29 @@ import {
 } from "../domain/webMcpDiscovery.js";
 import {
   browserCaptureComparisonSchema,
+  compareBrowserCaptures,
+  type BrowserCaptureComparison,
+  type BrowserCaptureComparisonInput,
   type BrowserCaptureComparisonRequest,
 } from "../domain/browserCaptureComparison.js";
+import { comparePngScreenshots } from "../domain/pngVisualDiff.js";
 import {
   webScreenshotSchema,
   webScreenshotDiffSchema,
   type CaptureWebScreenshotInput,
   type CompareWebScreenshotsInput,
+  type WebScreenshotDiff,
 } from "../domain/webScreenshot.js";
 import {
   AnalysisCapabilityUnavailableError,
+  AnalysisInputError,
   AnalysisOutputError,
   cancelledBy,
 } from "../domain/analysisErrorCore.js";
-import type { AnalysisError } from "../domain/analysisErrorBase.js";
+import { AnalysisError } from "../domain/analysisErrorBase.js";
+import { BrowserObservationError } from "../domain/browserObservationError.js";
+import { WEB_COMPARISON_PROVIDER } from "../domain/comparisonEvidenceIdentity.js";
+import { ProviderAdapterError } from "../domain/providerAdapterError.js";
 import { err, ok, type Result } from "../domain/result.js";
 import type { ExecutionOptions } from "../ports/AnalysisProvider.js";
 import type { BrowserObservationPort } from "../ports/BrowserObservationPort.js";
@@ -210,22 +219,65 @@ export const compareParsedWebCaptureEvidence = (
     resolveBrowserCaptureComparison(request, lookup),
   );
 
+const localComparisonError = (
+  cause: unknown,
+  operation: "compare_web_captures" | "compare_web_screenshots",
+): AnalysisError =>
+  cause instanceof BrowserObservationError
+    ? cause.forOperation(operation)
+    : cause instanceof AnalysisError
+      ? cause
+      : new ProviderAdapterError(WEB_COMPARISON_PROVIDER.id, operation, {
+          cause,
+        });
+
+const localCompareCaptures = (
+  input: BrowserCaptureComparisonInput,
+): Result<BrowserCaptureComparison, AnalysisError> => {
+  try {
+    return ok(
+      browserCaptureComparisonSchema.parse(compareBrowserCaptures(input)),
+    );
+  } catch (cause: unknown) {
+    return err(localComparisonError(cause, "compare_web_captures"));
+  }
+};
+
+const localCompareScreenshots = (
+  input: CompareWebScreenshotsInput,
+): Result<WebScreenshotDiff, AnalysisError> => {
+  try {
+    return ok(webScreenshotDiffSchema.parse(comparePngScreenshots(input)));
+  } catch (cause: unknown) {
+    if (cause instanceof TypeError)
+      return err(
+        new AnalysisInputError("compare_web_screenshots", { cause }, [
+          { path: [], reason: "invalid_format", message: cause.message },
+        ]),
+      );
+    return err(localComparisonError(cause, "compare_web_screenshots"));
+  }
+};
+
 const compareResolvedWebCaptures = async (
   browser: BrowserObservationPort | undefined,
   resolve: () => Result<ResolvedBrowserCaptureComparison, AnalysisError>,
 ): Promise<Result<Evidence, AnalysisError>> => {
-  const ready = requireBrowser(browser, "compare_web_captures");
-  if (!ready.ok) return ready;
   const resolved = resolve();
   if (!resolved.ok) return resolved;
   const { input, sources } = resolved.value;
-  const compared = await ready.value.compareCaptures(input);
+  const compared =
+    browser === undefined
+      ? localCompareCaptures(input)
+      : await browser.compareCaptures(input);
+  const identity =
+    browser === undefined ? WEB_COMPARISON_PROVIDER : browser.identity();
   return compared.ok
     ? browserEvidence(
         "compare_web_captures",
         input,
         compared.value,
-        ready.value.identity(),
+        identity,
         {},
         sources,
       )
@@ -259,15 +311,18 @@ export const compareWebScreenshotEvidence = async (
   browser: BrowserObservationPort | undefined,
   input: CompareWebScreenshotsInput,
 ): Promise<Result<Evidence, AnalysisError>> => {
-  const ready = requireBrowser(browser, "compare_web_screenshots");
-  if (!ready.ok) return ready;
-  const compared = await ready.value.compareScreenshots(input);
+  const compared =
+    browser === undefined
+      ? localCompareScreenshots(input)
+      : await browser.compareScreenshots(input);
+  const identity =
+    browser === undefined ? WEB_COMPARISON_PROVIDER : browser.identity();
   return compared.ok
     ? browserEvidence(
         "compare_web_screenshots",
         input,
         compared.value,
-        ready.value.identity(),
+        identity,
         {},
       )
     : compared;
