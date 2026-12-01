@@ -250,7 +250,7 @@ export const analysisErrorRemediationAction = (
     error instanceof BinaryTargetError &&
     error.constraint === "file_format_rejected"
   )
-    return "Review the reported file-format reason and select a supported, well-formed target.";
+    return 'Review the reported file-format reason and select a supported, well-formed target. For a supported container, archive, or firmware image, inspect it with inspect_artifact; for a headerless image at a known load address, reopen with format: "raw-binary" and explicit architecture and entry_point (or base_address).';
   if (
     error instanceof BinaryTargetError &&
     error.constraint === "wasm_requires_static_inspection"

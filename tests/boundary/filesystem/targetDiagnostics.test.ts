@@ -82,6 +82,8 @@ describe("executable format refusal diagnostics", () => {
           constraint: "file_format_rejected",
         },
       });
+      expect(projected.remediation.action).toContain("inspect_artifact");
+      expect(projected.remediation.action).toContain('format: "raw-binary"');
 
       expect(await systemDoctorHost().inspectTarget(path)).toMatchObject({
         classification: "unsupported_target",
