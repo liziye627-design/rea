@@ -59,7 +59,7 @@ export const JEB_TOOL_CONTRACTS = [
       }),
     ),
     description:
-      "List project units by stable unit path and type, with optional wildcard filter, parent restriction, and pagination. The engine caps pages at 100 units; a full page reports partial coverage because more units may exist. Read-only.",
+      "List project units by stable unit path and type, with optional wildcard filter, parent restriction, and pagination. The engine caps pages at 100 units; a full page or nonzero index reports partial coverage because units outside the returned slice may exist. Read-only.",
     kind: "jeb-provider",
     inputSchema: jebInputSchemas.list_jeb_units,
     outputSchema: evidenceResultOf(jebResultSchemas.list_jeb_units),

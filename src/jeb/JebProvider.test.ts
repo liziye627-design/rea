@@ -340,6 +340,18 @@ describe("JebProvider observations and failures", () => {
     expect(
       jebResultSchemas.list_jeb_units.parse(last.value.result).coverage,
     ).toBe("complete");
+    const offsetShortPage = await provider.execute({
+      operation: "list_jeb_units",
+      input: { count: 4, index: 2 },
+    });
+    if (!offsetShortPage.ok) throw offsetShortPage.error;
+    expect(
+      jebResultSchemas.list_jeb_units.parse(offsetShortPage.value.result)
+        .coverage,
+    ).toBe("partial");
+    expect(offsetShortPage.value.limitations).toContain(
+      "Units before index 2 are omitted from this page.",
+    );
   });
 });
 

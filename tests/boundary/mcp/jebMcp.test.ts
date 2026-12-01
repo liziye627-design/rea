@@ -473,3 +473,41 @@ it.each(
     }
   },
 );
+
+it("reports partial coverage through MCP when list_jeb_units returns a short page at a nonzero index", async () => {
+  const fixture = await startJebMcpFixture((name) =>
+    name === "get_client_information"
+      ? { success: true, version: "5.48.0", gui_client: false }
+      : jebPrimaryResponses[name]!,
+  );
+  onTestFinished(() => fixture.close());
+  const provider = new JebProvider({
+    environment: { REA_JEB_MCP_URL: fixture.endpoint },
+  });
+  const session = createTestBinarySession(() => {
+    throw new Error("JEB must not start a deep provider");
+  });
+  const { client } = await createApplicationMcpHarness({
+    session,
+    serverOptions: { jebAnalysis: provider, environment: {} },
+    clientIdentity: { name: "jeb-offset-coverage", version: "1" },
+    schemaValidator: schemaValidation,
+  });
+  const called = await client.callTool({
+    name: "list_jeb_units",
+    arguments: { index: 1, count: 10 },
+  });
+  expect(called.isError).not.toBe(true);
+  const text = called.content
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
+  const evidence = parseEvidence(JSON.parse(text));
+  expect(evidence.normalized_result).toMatchObject({
+    index: 1,
+    count: 10,
+    coverage: "partial",
+  });
+  expect(evidence.limitations).toContain(
+    "Units before index 1 are omitted from this page.",
+  );
+});
