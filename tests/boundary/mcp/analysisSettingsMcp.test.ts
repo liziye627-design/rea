@@ -82,5 +82,36 @@ it("binds runtime settings through the shared table, outside analysis admission"
   expect(refused.isError).toBe(true);
   expect(JSON.stringify(refused.content)).toContain("invalid_request");
   expect(settings.read().overrides["asar.max_listing_bytes"]).toBe(4096);
+
+  // Known operations without runtime settings return an empty list, whereas
+  // unknown operation names fail with invalid_request on `operation`.
+  const validEmpty = await client.callTool({
+    name: "inspect_analysis_settings",
+    arguments: { operation: "binary_session" },
+  });
+  expect(validEmpty.isError).not.toBe(true);
+  expect(validEmpty.structuredContent).toMatchObject({ settings: [] });
+
+  const unknownOperation = await client.callTool({
+    name: "inspect_analysis_settings",
+    arguments: { operation: "nonexistent" },
+  });
+  expect(unknownOperation.isError).toBe(true);
+  const errorPayload = JSON.parse(
+    (unknownOperation.content[0] as { text: string }).text,
+  ) as { error: Record<string, unknown> };
+  expect(errorPayload.error).toMatchObject({
+    code: "invalid_request",
+    category: "invalid_input",
+    details: {
+      issues: [
+        {
+          path: ["operation"],
+          reason: "invalid_value",
+          observed: "nonexistent",
+        },
+      ],
+    },
+  });
   expect(admitted).toEqual([]);
 });

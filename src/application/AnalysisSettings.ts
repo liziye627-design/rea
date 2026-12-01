@@ -16,9 +16,17 @@ import {
   inspectAnalysisSettingsInputSchema,
   updateAnalysisSettingsInputSchema,
 } from "../contracts/analysisSettingsContracts.js";
+import { TOOL_CONTRACTS } from "../contracts/toolContracts.js";
 import { analysisInputErrorFromIssues } from "../domain/inputIssueProjection.js";
 import { AnalysisInputError } from "../domain/analysisErrorCore.js";
-import { err, ok } from "../domain/result.js";
+import { err, ok, type Result } from "../domain/result.js";
+
+const KNOWN_ANALYSIS_SETTING_OPERATIONS: ReadonlySet<string> = new Set([
+  ...TOOL_CONTRACTS.map(({ name }) => name),
+  ...analysisSettingIds.flatMap(
+    (id) => analysisSettingDefinition(id).operations,
+  ),
+]);
 
 /** One runtime's admitted overrides and operation snapshots; never writes configuration. */
 export class AnalysisSettings {
@@ -173,5 +181,33 @@ export class AnalysisSettings {
         : { parameter: definition.parameter }),
       agent_editable: true as const,
     };
+  }
+  inspectRequest(
+    input: z.infer<typeof inspectAnalysisSettingsInputSchema> = {},
+  ): Result<ReturnType<AnalysisSettings["inspect"]>, AnalysisInputError> {
+    if (
+      input.operation !== undefined &&
+      !KNOWN_ANALYSIS_SETTING_OPERATIONS.has(input.operation)
+    )
+      return err(
+        new AnalysisInputError(
+          "inspect_analysis_settings",
+          {
+            conformsToInputContract: true,
+            userMessage: `Unknown analysis operation ${JSON.stringify(input.operation)}.`,
+            remediationAction:
+              "Pass an advertised REA tool name in operation, or omit operation to inspect all runtime settings.",
+          },
+          [
+            {
+              path: ["operation"],
+              reason: "invalid_value",
+              observed: input.operation,
+              message: `No REA operation is named ${JSON.stringify(input.operation)}.`,
+            },
+          ],
+        ),
+      );
+    return ok(this.inspect(input));
   }
 }

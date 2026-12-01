@@ -589,3 +589,40 @@ it("includes producer.output_bytes when filtering inspect_analysis_settings by s
       .settings.map(({ setting }) => setting),
   ).toContain("producer.output_bytes");
 });
+
+it("refuses unknown operations in inspectRequest while keeping empty settings for valid operations without controls", () => {
+  const store = new AnalysisSettings({});
+  expect(store.inspectRequest({ operation: "binary_session" })).toMatchObject({
+    ok: true,
+    value: { settings: [] },
+  });
+  expect(store.inspectRequest({ operation: "decompile_all" })).toMatchObject({
+    ok: true,
+    value: {
+      settings: expect.arrayContaining([
+        expect.objectContaining({ setting: "ghidra.startup_timeout_ms" }),
+      ]),
+    },
+  });
+  const refused = store.inspectRequest({ operation: "nonexistent" });
+  expect(refused.ok).toBe(false);
+  if (refused.ok) return;
+  expect(projectAnalysisError(refused.error)).toMatchObject({
+    code: "invalid_request",
+    category: "invalid_input",
+    message: 'Unknown analysis operation "nonexistent".',
+    remediation: {
+      action:
+        "Pass an advertised REA tool name in operation, or omit operation to inspect all runtime settings.",
+    },
+    details: {
+      issues: [
+        {
+          path: ["operation"],
+          reason: "invalid_value",
+          observed: "nonexistent",
+        },
+      ],
+    },
+  });
+});
