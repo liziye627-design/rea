@@ -72,6 +72,11 @@ import {
   espNvsViewRequestSchema,
 } from "./espNvsView.js";
 import {
+  firmwareCallTargetsSummarySchema,
+  firmwareCallTargetsViewItemsSchema,
+  firmwareCallTargetsViewRequestSchema,
+} from "./firmwareCallTargetsView.js";
+import {
   firmwareVectorTableSummarySchema,
   firmwareVectorTableViewItemsSchema,
   firmwareVectorTableViewRequestSchema,
@@ -242,6 +247,7 @@ import { desktopApplicationSummaryViewResultSchema } from "./summarySchemas/desk
 import { devicetreeSummaryViewResultSchema } from "./summarySchemas/devicetreeSummarySchema.js";
 import { evtxArchiveSummaryViewResultSchema } from "./summarySchemas/evtxArchiveSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "./summarySchemas/espNvsSummarySchema.js";
+import { firmwareCallTargetsSummaryViewResultSchema } from "./summarySchemas/firmwareCallTargetsSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "./summarySchemas/firmwareVectorTableSummarySchema.js";
 import { labviewArtifactSummaryViewResultSchema } from "./summarySchemas/labviewArtifactSummarySchema.js";
 import {
@@ -373,6 +379,7 @@ export {
   desktopApplicationSummaryViewResultSchema,
   devicetreeSummaryViewResultSchema,
   espNvsSummaryViewResultSchema,
+  firmwareCallTargetsSummaryViewResultSchema,
   firmwareVectorTableSummaryViewResultSchema,
   labviewArtifactSummaryViewResultSchema,
   elfDependenciesSummaryViewResultSchema,
@@ -455,6 +462,7 @@ const viewResultBase = {
     "inspect_erlang_beam",
     "inspect_devicetree",
     "inspect_esp_nvs",
+    "inspect_firmware_call_targets",
     "inspect_firmware_vector_table",
     "inspect_labview_artifact",
     "inspect_byte_entropy",
@@ -836,6 +844,7 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     devicetreeSummaryViewResultSchema,
     evtxArchiveSummaryViewResultSchema,
     espNvsSummaryViewResultSchema,
+    firmwareCallTargetsSummaryViewResultSchema,
     firmwareVectorTableSummaryViewResultSchema,
     labviewArtifactSummaryViewResultSchema,
     uefiFirmwareSummaryViewResultSchema,
@@ -909,6 +918,14 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     view: espNvsViewRequestSchema,
     nvs: espNvsPageContextSchema,
     items: espNvsViewItemsSchema,
+  }),
+  z.strictObject({
+    ...viewResultBase,
+    kind: z.literal("firmware-call-targets"),
+    parent_operation: z.literal("inspect_firmware_call_targets"),
+    view: firmwareCallTargetsViewRequestSchema,
+    call_targets: firmwareCallTargetsSummarySchema,
+    items: firmwareCallTargetsViewItemsSchema,
   }),
   z.strictObject({
     ...viewResultBase,

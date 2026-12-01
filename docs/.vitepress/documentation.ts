@@ -439,6 +439,11 @@ export const documentationSections = [
         route: "/firmware-vector-tables",
       },
       {
+        text: "Firmware subroutine call-target disassembly",
+        source: "guides/firmware/firmware-call-targets.md",
+        route: "/firmware-call-targets",
+      },
+      {
         text: "Android OTA update payloads",
         source: "guides/firmware/android-ota-payload.md",
         route: "/android-ota-payload",

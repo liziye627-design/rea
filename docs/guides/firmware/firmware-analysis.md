@@ -12,7 +12,10 @@ select a returned ELF separately for supported Ghidra analysis. For bare-metal
 ARM M-profile and RISC-V images with a known load base, use
 [`inspect_firmware_vector_table`](firmware-vector-tables.md) to decode system
 exception vectors, external IRQ handler addresses, and optional CMSIS-SVD
-interrupt bindings without opening a session.
+interrupt bindings without opening a session, and use
+[`inspect_firmware_call_targets`](firmware-call-targets.md) to recover direct
+subroutine call targets, ABI prologues, and `REA_GHIDRA_SEED_FILE` function
+seeds across ARM Thumb/A32/ARM64, RISC-V, and MIPS32 images.
 
 On Linux, Binwalk and Unblob run as REA-owned processes and require a
 procps-compatible system `ps`; see the shared

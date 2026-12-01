@@ -306,6 +306,7 @@ export const ENTRY_FILES = Object.freeze(
         "FirmwareCommand.ts",
         "FirmwareProvider.ts",
         "FirmwareProviderIdentities.ts",
+        "callTargets/FirmwareCallTargetsProvider.ts",
         "devicetree/DevicetreeProvider.ts",
         "espNvs/EspNvsProvider.ts",
         "vectorTable/FirmwareVectorTableProvider.ts",

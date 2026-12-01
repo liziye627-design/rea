@@ -693,4 +693,57 @@ export const registerBinaryDiagnosticsCommands = (
       "rea-firmware-vector-table",
     ),
   );
+  registerContractCommand(
+    cli,
+    logger,
+    contract("inspect_firmware_call_targets"),
+    {
+      description:
+        "Disassemble direct subroutine calls and ABI prologues in bare-metal firmware without executing code",
+      positionals: ["path"],
+      callerPaths: ["path"],
+      evidenceDelivery: true,
+      fields: {
+        path: { description: "Local bare-metal firmware binary or flash dump" },
+        architecture: {
+          description:
+            "Instruction set: arm-thumb, arm-a32, arm64, riscv32, riscv64, mips32le, or mips32be",
+        },
+        base_address: {
+          description: "Hex load base address for file offset 0",
+        },
+        scan_offset: {
+          description: "Instruction-aligned byte offset where scanning begins",
+        },
+        max_scan_bytes: {
+          description: "Maximum instruction stream bytes to scan",
+        },
+        max_targets: {
+          description: "Maximum ranked subroutine targets to return",
+        },
+        max_call_sites: {
+          description: "Maximum direct call-site samples to return",
+        },
+        include_uncalled_prologues: {
+          description:
+            "Also include standalone ABI prologues with zero direct callers",
+        },
+        in_image_only: {
+          description:
+            "Filter out call targets outside the mapped artifact address span",
+        },
+        max_distinct_targets: {
+          description: "Maximum distinct call targets tracked during scanning",
+        },
+        max_file_bytes: { description: "Maximum input file size in bytes" },
+      },
+    },
+    deliverWithService(
+      async () =>
+        (
+          await import("../composition/binaryDiagnostics/firmwareCallTargets.js")
+        ).createFirmwareCallTargetsService(),
+      "rea-firmware-call-targets",
+    ),
+  );
 };

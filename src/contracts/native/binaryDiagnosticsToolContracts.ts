@@ -5,7 +5,12 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareCallTargetsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareCallTargetsSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
+import {
+  firmwareCallTargetsSchema,
+  inspectFirmwareCallTargetsInputSchema,
+} from "../../domain/firmware/firmwareCallTargets.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
 import {
@@ -658,6 +663,43 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "inspect_firmware_call_targets",
+    cli: true,
+    ...toolContractMetadata("inspect_firmware_call_targets", evidenceEffects),
+    kind: "native-provider",
+    description:
+      "Disassemble direct subroutine call instructions and ABI stack-frame/link-register prologues across ARM Thumb/Thumb-2 (arm-thumb BL/BLX, PUSH {.., lr}, PUSH.W {.., lr}), ARM A32 (arm-a32 BL/BLX, PUSH {.., lr}), AArch64 (arm64 BL, STP x29, x30 / PACIASP / BTI prologues), RISC-V (riscv32 JAL ra/t0 + C.JAL, riscv64 JAL ra/t0, ADDI/C.ADDI16SP + ra stack saves), and MIPS32 (mips32le/mips32be JAL/BAL/BGEZAL/BLTZAL with delay-slot tracking and 'bal .+8' PIC exclusion, ADDIU $sp + SW $ra) from a local firmware binary at an explicit base_address and optional scan_offset without executing code or opening a session. Ranks subroutine entry candidates by incoming direct call count and prologue confirmation, and emits REA_GHIDRA_SEED_FILE function seed lines for in-image same-mode targets. Complete detail returns ranked targets and sampled call sites inline; summary (or omitted detail over the agent result budget) retains complete Evidence for inspect_analysis_view kind firmware-call-targets (collections targets, call_sites, anomalies) or evidence-json.",
+    inputSchema: inspectFirmwareCallTargetsInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareCallTargetsSchema,
+      firmwareCallTargetsSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Recover prologue-confirmed Thumb subroutine entries at 0x08000000",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "arm-thumb",
+          base_address: "0x08000000",
+        },
+      },
+      {
+        title:
+          "Include uncalled prologues and return a bounded summary for paging",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "riscv32",
+          base_address: "0x80000000",
+          include_uncalled_prologues: true,
           detail: "summary",
         },
       },

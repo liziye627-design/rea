@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_CALL_TARGETS_PROVIDER = Object.freeze({
+  id: "rea-firmware-call-targets",
+  name: "REA firmware subroutine call-target disassembler",
+  version: "1",
+} as const);

@@ -1375,6 +1375,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-call-targets": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareCallTargetsMcpCli.test.ts",
+        "disassembles Thumb direct calls and prologues with CLI and advertised MCP parity and enforces max_file_bytes",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/callTargets/FirmwareCallTargetsProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareCallTargetsService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-firmware-vector-table": inProcess(
     covered(
       test(

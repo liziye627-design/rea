@@ -954,6 +954,11 @@ to decode ARM M-profile exception/IRQ tables for the raw-image variant names
 or RISC-V `mtvec` jump slots, flag clear Thumb bit-0 anomalies and shared dummy
 handlers, and optionally bind CMSIS-SVD `<interrupt>` names via `svd_xml`.
 See [firmware vector tables](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-vector-tables.md).
+To recover subroutine entry points and `REA_GHIDRA_SEED_FILE` function seeds before
+opening a headerless image, use `inspect_firmware_call_targets`
+(`rea inspect-firmware-call-targets PATH --architecture ARCH --base-address HEX`)
+across `arm-thumb`, `arm-a32`, `arm64`, `riscv32`, `riscv64`, `mips32le`, and `mips32be`.
+See [firmware subroutine call-target disassembly](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-call-targets.md).
 For ESP32/ESP8266 flash dumps or carved `partitions/nvs.bin` files (`esp-nvs`), use
 `inspect_esp_nvs` (`rea inspect-esp-nvs PATH [--partition-offset N] [--partition-bytes N]`)
 to decode ESP-IDF v1/v2 Non-Volatile Storage pages, CRC32 checksums, namespaces,
