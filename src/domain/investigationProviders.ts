@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_CLOCK_PINMUX_PROVIDER = Object.freeze({
+  id: "rea-firmware-clock-pinmux",
+  name: "REA firmware clock-tree and pinmux rewriter",
+  version: "1",
+} as const);

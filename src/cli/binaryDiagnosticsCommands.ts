@@ -693,4 +693,65 @@ export const registerBinaryDiagnosticsCommands = (
       "rea-firmware-vector-table",
     ),
   );
+  registerContractCommand(
+    cli,
+    logger,
+    contract("rewrite_firmware_clock_and_pinmux"),
+    {
+      description:
+        "Solve bare-metal PLL clock domains and lift GPIO pinmux configurations into C11 and #![no_std] Rust without executing code",
+      positionals: ["path"],
+      callerPaths: ["path"],
+      evidenceDelivery: true,
+      fields: {
+        path: { description: "Local firmware binary or bare-metal boot slice" },
+        architecture: {
+          description:
+            "Target ISA: arm-thumb, arm-a32, arm64, riscv32, or riscv64",
+        },
+        base_address: {
+          description: "Hex load base address for file offset 0",
+        },
+        target_language: {
+          description: "Synthesized output language(s): c11, rust, or both",
+        },
+        scan_offset: {
+          description: "Instruction scan start byte offset in the file",
+        },
+        external_crystal_hz: {
+          description:
+            "Optional external crystal frequency in Hz (HSE / HFXOSC)",
+        },
+        max_scan_bytes: {
+          description: "Maximum instruction bytes examined from scan_offset",
+        },
+        max_items: {
+          description:
+            "Maximum reconstructed clock domains and configured GPIO pins",
+        },
+        max_representation_bytes: {
+          description: "Maximum synthesized C11 and Rust source bytes",
+        },
+        svd_xml: {
+          description:
+            "Optional CMSIS-SVD XML text for clock and GPIO peripheral names",
+        },
+        max_svd_xml_nodes: {
+          description: "Maximum XML nodes admitted when parsing svd_xml",
+        },
+        max_svd_expanded_chars: {
+          description:
+            "Maximum cumulative CMSIS-SVD peripheral and register characters",
+        },
+        max_file_bytes: { description: "Maximum input file size in bytes" },
+      },
+    },
+    deliverWithService(
+      async () =>
+        (
+          await import("../composition/binaryDiagnostics/firmwareClockPinmux.js")
+        ).createFirmwareClockPinmuxService(),
+      "rea-firmware-clock-pinmux",
+    ),
+  );
 };

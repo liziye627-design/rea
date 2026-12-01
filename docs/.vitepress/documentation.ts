@@ -439,6 +439,11 @@ export const documentationSections = [
         route: "/firmware-vector-tables",
       },
       {
+        text: "Bare-metal clock-tree PLL and GPIO pinmux reconstruction",
+        source: "guides/firmware/firmware-clock-and-pinmux.md",
+        route: "/firmware-clock-and-pinmux",
+      },
+      {
         text: "Android OTA update payloads",
         source: "guides/firmware/android-ota-payload.md",
         route: "/android-ota-payload",

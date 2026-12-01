@@ -1393,6 +1393,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-clock-pinmux": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareClockPinmuxMcpCli.test.ts",
+        "solves STM32F4 PLL clock domains and lifts GPIO pinmux into C11 and Rust with CLI and advertised MCP parity",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/clockPinmux/FirmwareClockPinmuxProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareClockPinmuxService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-harmony-application": inProcess(
     covered(
       test(

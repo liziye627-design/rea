@@ -72,6 +72,11 @@ import {
   espNvsViewRequestSchema,
 } from "./espNvsView.js";
 import {
+  firmwareClockPinmuxSummarySchema,
+  firmwareClockPinmuxViewItemsSchema,
+  firmwareClockPinmuxViewRequestSchema,
+} from "./firmwareClockPinmuxView.js";
+import {
   firmwareVectorTableSummarySchema,
   firmwareVectorTableViewItemsSchema,
   firmwareVectorTableViewRequestSchema,
@@ -242,6 +247,7 @@ import { desktopApplicationSummaryViewResultSchema } from "./summarySchemas/desk
 import { devicetreeSummaryViewResultSchema } from "./summarySchemas/devicetreeSummarySchema.js";
 import { evtxArchiveSummaryViewResultSchema } from "./summarySchemas/evtxArchiveSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "./summarySchemas/espNvsSummarySchema.js";
+import { firmwareClockPinmuxSummaryViewResultSchema } from "./summarySchemas/firmwareClockPinmuxSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "./summarySchemas/firmwareVectorTableSummarySchema.js";
 import { labviewArtifactSummaryViewResultSchema } from "./summarySchemas/labviewArtifactSummarySchema.js";
 import {
@@ -373,6 +379,7 @@ export {
   desktopApplicationSummaryViewResultSchema,
   devicetreeSummaryViewResultSchema,
   espNvsSummaryViewResultSchema,
+  firmwareClockPinmuxSummaryViewResultSchema,
   firmwareVectorTableSummaryViewResultSchema,
   labviewArtifactSummaryViewResultSchema,
   elfDependenciesSummaryViewResultSchema,
@@ -456,6 +463,7 @@ const viewResultBase = {
     "inspect_devicetree",
     "inspect_esp_nvs",
     "inspect_firmware_vector_table",
+    "rewrite_firmware_clock_and_pinmux",
     "inspect_labview_artifact",
     "inspect_byte_entropy",
     "inspect_native_exports",
@@ -836,6 +844,7 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     devicetreeSummaryViewResultSchema,
     evtxArchiveSummaryViewResultSchema,
     espNvsSummaryViewResultSchema,
+    firmwareClockPinmuxSummaryViewResultSchema,
     firmwareVectorTableSummaryViewResultSchema,
     labviewArtifactSummaryViewResultSchema,
     uefiFirmwareSummaryViewResultSchema,
@@ -917,6 +926,14 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     view: firmwareVectorTableViewRequestSchema,
     vector_table: firmwareVectorTableSummarySchema,
     items: firmwareVectorTableViewItemsSchema,
+  }),
+  z.strictObject({
+    ...viewResultBase,
+    kind: z.literal("firmware-clock-pinmux"),
+    parent_operation: z.literal("rewrite_firmware_clock_and_pinmux"),
+    view: firmwareClockPinmuxViewRequestSchema,
+    clock_and_pinmux: firmwareClockPinmuxSummarySchema,
+    items: firmwareClockPinmuxViewItemsSchema,
   }),
   z.strictObject({
     ...viewResultBase,

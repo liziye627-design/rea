@@ -5,7 +5,12 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareClockPinmuxSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareClockPinmuxSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
+import {
+  firmwareClockPinmuxReportSchema,
+  rewriteFirmwareClockAndPinmuxInputSchema,
+} from "../../domain/firmware/firmwareClockPinmux.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
 import {
@@ -658,6 +663,48 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "rewrite_firmware_clock_and_pinmux",
+    cli: true,
+    ...toolContractMetadata(
+      "rewrite_firmware_clock_and_pinmux",
+      evidenceEffects,
+    ),
+    kind: "native-provider",
+    description:
+      "Solve bare-metal clock-tree PLL frequencies (SYSCLK, HCLK, PCLK1, PCLK2, PLL48CLK, CORECLK) and lift GPIO alternate-function pinmux configurations (arm-thumb, arm-a32, arm64, riscv32, riscv64) from a local firmware binary at an explicit base_address into C11 HAL and #![no_std] Embedded Rust without opening a session or executing code. Recovers STM32F4/F7/F1 RCC and SiFive PRCI PLL multipliers/dividers, AHB/APB prescalers, Flash wait states, and GPIO port clock enables, keeping external crystal (HSE/HFXOSC) frequencies explicitly null unless external_crystal_hz is supplied; decodes GPIO MODER/OTYPER/OSPEEDR/PUPDR/AFRL/AFRH, CRL/CRH, SiFive IOF_EN/IOF_SEL, and RP2040 IO_BANK0 pin modes and inferred peripheral signals; and flags pins configured without enabling their GPIO port clock. Optional svd_xml binds peripheral base addresses within max_svd_xml_nodes and max_svd_expanded_chars. Complete detail returns generated_sources and all clock domains and pins inline; summary (or omitted detail over the agent result budget) retains complete Evidence for inspect_analysis_view kind firmware-clock-pinmux (collections clock_domains, pin_configs, anomalies) or evidence-json.",
+    inputSchema: rewriteFirmwareClockAndPinmuxInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareClockPinmuxReportSchema,
+      firmwareClockPinmuxSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Solve STM32F4 PLL clock domains and lift GPIO alternate-function pinmux into C11 and Rust",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "arm-thumb",
+          base_address: "0x08000000",
+          target_language: "both",
+        },
+      },
+      {
+        title:
+          "Solve SiFive FE310 RISC-V PRCI clock domains with a 16 MHz crystal and return a summary",
+        input: {
+          path: "/artifacts/fe310_fw.bin",
+          architecture: "riscv32",
+          base_address: "0x20010000",
+          external_crystal_hz: 16000000,
+          target_language: "rust",
           detail: "summary",
         },
       },
