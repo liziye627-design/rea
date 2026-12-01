@@ -1393,6 +1393,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-dma-bus-transfers": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareDmaBusTransfersMcpCli.test.ts",
+        "rewrites STM32 DMA, SPI, and I2C register setups into C11 HAL and Rust embedded-hal with CLI and advertised MCP parity",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/dmaBusTransfers/FirmwareDmaBusTransfersProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareDmaBusTransfersService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-harmony-application": inProcess(
     covered(
       test(

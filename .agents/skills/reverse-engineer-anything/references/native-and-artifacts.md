@@ -954,6 +954,14 @@ to decode ARM M-profile exception/IRQ tables for the raw-image variant names
 or RISC-V `mtvec` jump slots, flag clear Thumb bit-0 anomalies and shared dummy
 handlers, and optionally bind CMSIS-SVD `<interrupt>` names via `svd_xml`.
 See [firmware vector tables](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-vector-tables.md).
+To lift bare-metal DMA stream/channel descriptors and SPI, I2C, and UART/USART
+bus transactions (`arm-thumb`, `arm-a32`, `arm64`, `riscv32`, `riscv64`) into C11
+HAL calls and `#![no_std]` Embedded Rust `embedded-hal` 1.0 traits without
+executing code, use `rewrite_firmware_dma_and_bus_transfers`
+(`rea rewrite-firmware-dma-and-bus-transfers PATH --architecture ARCH --base-address HEX`);
+page retained `controllers`, `transfers`, and `anomalies` with
+`inspect_analysis_view` kind `firmware-dma-bus-transfers`. See
+[bare-metal DMA and SPI/I2C/UART bus transfers](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-dma-and-bus-transfers.md).
 For ESP32/ESP8266 flash dumps or carved `partitions/nvs.bin` files (`esp-nvs`), use
 `inspect_esp_nvs` (`rea inspect-esp-nvs PATH [--partition-offset N] [--partition-bytes N]`)
 to decode ESP-IDF v1/v2 Non-Volatile Storage pages, CRC32 checksums, namespaces,

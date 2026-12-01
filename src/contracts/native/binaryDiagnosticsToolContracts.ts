@@ -5,6 +5,7 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareDmaBusTransfersSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareDmaBusTransfersSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
@@ -109,6 +110,10 @@ import {
   espNvsReportSchema,
   inspectEspNvsInputSchema,
 } from "../../domain/firmware/espNvs.js";
+import {
+  firmwareDmaBusTransfersReportSchema,
+  rewriteFirmwareDmaAndBusTransfersInputSchema,
+} from "../../domain/firmware/firmwareDmaBusTransfers.js";
 import {
   firmwareVectorTableSchema,
   inspectFirmwareVectorTableInputSchema,
@@ -658,6 +663,47 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "rewrite_firmware_dma_and_bus_transfers",
+    cli: true,
+    ...toolContractMetadata(
+      "rewrite_firmware_dma_and_bus_transfers",
+      evidenceEffects,
+    ),
+    kind: "native-provider",
+    description:
+      "Lift bare-metal DMA stream/channel descriptors and SPI, I2C, and UART/USART peripheral bus transactions (arm-thumb, arm-a32, arm64, riscv32, riscv64) from a local binary at an explicit base_address into C11 HAL configuration/transfer calls and #![no_std] Embedded Rust embedded-hal 1.0 traits without opening a session or executing code. Recovers DMA stream/channel direction (periph_to_mem, mem_to_periph, mem_to_mem), peripheral/memory addresses, NDTR transfer counts, data widths, and circular mode; SPI Mode 0..3 (CPOL/CPHA), frame widths, and TX/RX frames; I2C 7-bit target addresses, read/write directions, byte counts, and payloads; and coalesced UART byte/ASCII transmissions. Optional svd_xml binds controller base addresses and register names within max_svd_xml_nodes and max_svd_expanded_chars. Complete detail returns generated_sources and all lifted transfers inline; summary (or omitted detail over the agent result budget) retains complete Evidence for inspect_analysis_view kind firmware-dma-bus-transfers (collections controllers, transfers, anomalies) or evidence-json.",
+    inputSchema: rewriteFirmwareDmaAndBusTransfersInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareDmaBusTransfersReportSchema,
+      firmwareDmaBusTransfersSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Rewrite STM32 DMA, SPI, and I2C register setups into C11 HAL and Rust embedded-hal",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "arm-thumb",
+          base_address: "0x08000000",
+          target_language: "both",
+        },
+      },
+      {
+        title:
+          "Retain lifted RISC-V SPI/UART bus transactions and return a bounded summary",
+        input: {
+          path: "/artifacts/rv32_fw.bin",
+          architecture: "riscv32",
+          base_address: "0x80000000",
+          target_language: "rust",
           detail: "summary",
         },
       },

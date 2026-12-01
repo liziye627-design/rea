@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_DMA_BUS_TRANSFERS_PROVIDER = Object.freeze({
+  id: "rea-firmware-dma-bus-transfers",
+  name: "REA firmware DMA and bus HAL rewriter",
+  version: "1",
+} as const);

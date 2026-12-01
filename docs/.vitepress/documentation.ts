@@ -439,6 +439,11 @@ export const documentationSections = [
         route: "/firmware-vector-tables",
       },
       {
+        text: "Bare-metal DMA and SPI/I2C/UART bus transfers",
+        source: "guides/firmware/firmware-dma-and-bus-transfers.md",
+        route: "/firmware-dma-and-bus-transfers",
+      },
+      {
         text: "Android OTA update payloads",
         source: "guides/firmware/android-ota-payload.md",
         route: "/android-ota-payload",
