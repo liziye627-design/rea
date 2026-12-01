@@ -110,6 +110,7 @@ The [REA website](https://rea.tools/) has worked examples and product pages.
 
 - [Firmware analysis](guides/firmware/firmware-analysis.md)
 - [Firmware interrupt and trap vector tables](guides/firmware/firmware-vector-tables.md)
+- [Bare-metal hardware idiom lifting to C11 and Rust](guides/firmware/firmware-hardware-idioms.md)
 - [Android OTA update payloads](guides/firmware/android-ota-payload.md)
 - [Android Verified Boot vbmeta images](guides/firmware/android-vbmeta.md)
 - [Android sparse images](guides/firmware/android-sparse-image.md)

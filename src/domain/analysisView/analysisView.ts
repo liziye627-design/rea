@@ -19,6 +19,7 @@ import { projectNativeInstructionReferencesView } from "./nativeInstructionRefer
 import { projectNativeValueTraceView } from "./nativeValueTraceView.js";
 import { projectDevicetreeView } from "./devicetreeView.js";
 import { projectEspNvsView } from "./espNvsView.js";
+import { projectFirmwareHardwareIdiomsView } from "./firmwareHardwareIdiomsView.js";
 import { projectFirmwareVectorTableView } from "./firmwareVectorTableView.js";
 import { projectLabviewArtifactView } from "./labviewArtifactView.js";
 import { projectUefiExtractionView } from "./uefiExtractionView.js";
@@ -216,6 +217,7 @@ const retainedViewProjectors = new Map<string, RetainedViewProjector>([
   retain("inspect_devicetree", projectDevicetreeView),
   retain("inspect_esp_nvs", projectEspNvsView),
   retain("inspect_firmware_vector_table", projectFirmwareVectorTableView),
+  retain("rewrite_firmware_hardware_idioms", projectFirmwareHardwareIdiomsView),
   retain("inspect_labview_artifact", projectLabviewArtifactView),
   retain("inspect_uefi_firmware", projectUefiFirmwareView),
   retain("extract_uefi_firmware", projectUefiExtractionView),

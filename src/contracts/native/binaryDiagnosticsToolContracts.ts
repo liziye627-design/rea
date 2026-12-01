@@ -5,6 +5,7 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareHardwareIdiomsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareHardwareIdiomsSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
@@ -109,6 +110,10 @@ import {
   espNvsReportSchema,
   inspectEspNvsInputSchema,
 } from "../../domain/firmware/espNvs.js";
+import {
+  firmwareHardwareIdiomsReportSchema,
+  rewriteFirmwareHardwareIdiomsInputSchema,
+} from "../../domain/firmware/firmwareHardwareIdioms.js";
 import {
   firmwareVectorTableSchema,
   inspectFirmwareVectorTableInputSchema,
@@ -658,6 +663,47 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "rewrite_firmware_hardware_idioms",
+    cli: true,
+    ...toolContractMetadata(
+      "rewrite_firmware_hardware_idioms",
+      evidenceEffects,
+    ),
+    kind: "native-provider",
+    description:
+      "Lift bare-metal firmware machine-code idioms (arm-thumb, arm-a32, arm64, riscv32, riscv64) from a local binary at an explicit base_address into C11 volatile register structs (_Static_assert offsets, union overlays for multi-width accesses, bitfield _Pos/_Msk macros, REA_MODIFY_REG and polling statements), #![no_std] Embedded Rust (#[repr(C)] volatile accessors, offset_of! assertions, core::hint::spin_loop, cortex_m/riscv/core::arch::asm intrinsics), and macro-free ghidra_c_types ready for define_native_data_types without opening a session or executing code. Recovers read-modify-write bitfield sequences, Cortex-M peripheral bit-band alias writes (0x42000000..0x43ffffff -> 0x40000000 + offset/bit), status-bit polling spinloops, standalone volatile MMIO accesses, and privileged CPU barrier/interrupt/CSR instructions. Optional svd_xml binds peripheral base addresses, register names, access qualifiers, and named bitfields within max_svd_xml_nodes and max_svd_expanded_chars. Complete detail returns generated_sources and all lifted idioms inline; summary (or omitted detail over the agent result budget) retains complete Evidence for inspect_analysis_view kind firmware-hardware-idioms (collections peripherals, idioms, anomalies) or evidence-json.",
+    inputSchema: rewriteFirmwareHardwareIdiomsInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareHardwareIdiomsReportSchema,
+      firmwareHardwareIdiomsSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Rewrite STM32 Cortex-M Thumb MMIO and bit-band idioms into C11 and Rust",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "arm-thumb",
+          base_address: "0x08000000",
+          target_language: "both",
+        },
+      },
+      {
+        title:
+          "Retain lifted RISC-V hardware bindings and return a bounded summary",
+        input: {
+          path: "/artifacts/rv32_fw.bin",
+          architecture: "riscv32",
+          base_address: "0x80000000",
+          target_language: "rust",
           detail: "summary",
         },
       },

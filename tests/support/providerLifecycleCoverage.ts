@@ -1393,6 +1393,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-hardware-idioms": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareHardwareIdiomsMcpCli.test.ts",
+        "rewrites STM32 Cortex-M hardware idioms into C11, Rust, and Ghidra C types with CLI and advertised MCP parity",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/hardwareIdioms/FirmwareHardwareIdiomsProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareHardwareIdiomsService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-harmony-application": inProcess(
     covered(
       test(

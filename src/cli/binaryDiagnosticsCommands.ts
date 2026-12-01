@@ -693,4 +693,61 @@ export const registerBinaryDiagnosticsCommands = (
       "rea-firmware-vector-table",
     ),
   );
+  registerContractCommand(
+    cli,
+    logger,
+    contract("rewrite_firmware_hardware_idioms"),
+    {
+      description:
+        "Lift bare-metal firmware MMIO, bit-band, polling, and CPU barrier idioms into C11, #![no_std] Rust, and Ghidra C types without executing code",
+      positionals: ["path"],
+      callerPaths: ["path"],
+      evidenceDelivery: true,
+      fields: {
+        path: { description: "Local firmware binary or bare-metal slice" },
+        architecture: {
+          description:
+            "Target ISA: arm-thumb, arm-a32, arm64, riscv32, or riscv64",
+        },
+        base_address: {
+          description: "Hex load base address for file offset 0",
+        },
+        target_language: {
+          description: "Synthesized language bindings: c11, rust, or both",
+        },
+        scan_offset: {
+          description: "Instruction scan start byte offset in the file",
+        },
+        max_scan_bytes: {
+          description: "Maximum instruction bytes examined from scan_offset",
+        },
+        max_idioms: {
+          description: "Maximum lifted hardware idioms before refusing",
+        },
+        max_representation_bytes: {
+          description:
+            "Maximum synthesized C11/Rust/Ghidra representation bytes",
+        },
+        svd_xml: {
+          description:
+            "Optional CMSIS-SVD XML text for peripheral, register, and bitfield names",
+        },
+        max_svd_xml_nodes: {
+          description: "Maximum XML nodes admitted when parsing svd_xml",
+        },
+        max_svd_expanded_chars: {
+          description:
+            "Maximum cumulative CMSIS-SVD peripheral/register/bitfield characters",
+        },
+        max_file_bytes: { description: "Maximum input file size in bytes" },
+      },
+    },
+    deliverWithService(
+      async () =>
+        (
+          await import("../composition/binaryDiagnostics/firmwareHardwareIdioms.js")
+        ).createFirmwareHardwareIdiomsService(),
+      "rea-firmware-hardware-idioms",
+    ),
+  );
 };

@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_HARDWARE_IDIOMS_PROVIDER = Object.freeze({
+  id: "rea-firmware-hardware-idioms",
+  name: "REA firmware hardware idiom rewriter",
+  version: "1",
+} as const);

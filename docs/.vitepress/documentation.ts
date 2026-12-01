@@ -439,6 +439,11 @@ export const documentationSections = [
         route: "/firmware-vector-tables",
       },
       {
+        text: "Bare-metal hardware idiom lifting to C11 and Rust",
+        source: "guides/firmware/firmware-hardware-idioms.md",
+        route: "/firmware-hardware-idioms",
+      },
+      {
         text: "Android OTA update payloads",
         source: "guides/firmware/android-ota-payload.md",
         route: "/android-ota-payload",
