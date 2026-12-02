@@ -274,19 +274,31 @@ export const inspectStandaloneKeyedArchive = (input: {
 }) =>
   input.resources.run(async () => {
     const selected = parseKeyedArchiveInput(input.parameters);
+    const effectivePath = selected.path ?? ".";
     const selectedBasename = basename(input.selectedPath);
     const physicalBasename = basename(input.path);
     const basenames = [...new Set([selectedBasename, physicalBasename])];
-    if (selected.path !== "." && !basenames.includes(selected.path))
-      throw new AnalysisInputError("inspect_keyed_archive", undefined, [
+    if (effectivePath !== "." && !basenames.includes(effectivePath)) {
+      const message =
+        "For an active plist, path must select that archive (omit path or use its basename).";
+      throw new AnalysisInputError(
+        "inspect_keyed_archive",
         {
-          path: ["path"],
-          reason: "invalid_value",
-          message:
-            "For an active plist, path must select that archive (omit path or use its basename).",
-          expected: basenames.length === 1 ? selectedBasename : basenames,
+          conformsToInputContract: true,
+          userMessage: message,
+          remediationAction:
+            "Omit path to inspect the active standalone plist, or set path to its basename.",
         },
-      ]);
+        [
+          {
+            path: ["path"],
+            reason: "invalid_value",
+            message,
+            expected: basenames.length === 1 ? selectedBasename : basenames,
+          },
+        ],
+      );
+    }
     await assertStandaloneArchiveSelection(
       input.path,
       input.selectedPath,
@@ -335,7 +347,7 @@ export const inspectStandaloneKeyedArchive = (input: {
       archiveSha256: snapshot.sha256,
       parameters: selected,
       platform: input.platform,
-      archivePath: selected.path === "." ? selectedBasename : selected.path,
+      archivePath: effectivePath === "." ? selectedBasename : effectivePath,
       artifactPath: input.selectedPath,
     });
   });
@@ -382,6 +394,11 @@ const readSelectedKeyedArchive = async (
   reader: DirectoryArtifactReader,
 ) => {
   const selected = parseKeyedArchiveInput(input.parameters);
+  if (selected.path === undefined)
+    throw archivePathError(
+      "missing_argument",
+      "Select a keyed archive path relative to the active app bundle.",
+    );
   if (
     selected.path.startsWith("/") ||
     selected.path
@@ -537,12 +554,20 @@ const decodeSelectedArchive = (
 
 /** A caller-selected archive path, not the artifact, failed its constraint. */
 const archivePathError = (
-  reason: "invalid_format" | "invalid_value",
+  reason: "missing_argument" | "invalid_format" | "invalid_value",
   message: string,
 ) =>
-  new AnalysisInputError("inspect_keyed_archive", undefined, [
-    { path: ["path"], reason, message },
-  ]);
+  new AnalysisInputError(
+    "inspect_keyed_archive",
+    {
+      conformsToInputContract: true,
+      userMessage: message,
+      remediationAction:
+        "Call inspect_artifact on the active app bundle to list its files, then pass a canonical bundle-relative keyed archive path in path.",
+      related: { operations: ["inspect_artifact"] },
+    },
+    [{ path: ["path"], reason, message }],
+  );
 
 /**
  * The caller selected this entry, so a refused open is a selection outcome:

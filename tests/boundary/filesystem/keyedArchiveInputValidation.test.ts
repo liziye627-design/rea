@@ -7,8 +7,20 @@ import { build } from "plist";
 import { expect, it } from "vitest";
 
 import { ArtifactProvider } from "../../../src/artifacts/ArtifactProvider.js";
+import {
+  DEFAULT_KEYED_ARCHIVE_OBJECT_LIMIT,
+  keyedArchiveInputSchema,
+} from "../../../src/domain/apple/keyedArchive.js";
 import { projectAnalysisError } from "../../../src/domain/analysisErrorProjection.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+
+it("leaves path optional and defaults limit below the maximum", () => {
+  expect(keyedArchiveInputSchema.parse({})).toEqual({
+    offset: 0,
+    limit: DEFAULT_KEYED_ARCHIVE_OBJECT_LIMIT,
+  });
+  expect(DEFAULT_KEYED_ARCHIVE_OBJECT_LIMIT).toBe(1_000);
+});
 
 it.each(["bundle", "standalone"] as const)(
   "preserves selector schema failures through the %s provider boundary",

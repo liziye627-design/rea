@@ -36,12 +36,24 @@ export class KeyedArchiveKindError extends ParseFailureError<"unsupported"> {
   }
 }
 
-/** Select one archive within the active bundle and optionally one named root. */
+export const DEFAULT_KEYED_ARCHIVE_OBJECT_LIMIT = 1_000;
+export const MAX_KEYED_ARCHIVE_OBJECT_LIMIT = 20_000;
+
+/** Select one archive within the active bundle (or omit for an active standalone plist) and optionally one named root. */
 export const keyedArchiveInputSchema = z.strictObject({
-  path: localPathStringSchema.default("."),
+  path: localPathStringSchema
+    .optional()
+    .describe(
+      "Relative keyed archive path within the active app bundle; omit or pass its basename when the active target is a standalone plist.",
+    ),
   root: z.string().optional(),
   offset: z.number().int().min(0).default(0),
-  limit: z.number().int().min(1).max(20_000).default(20_000),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_KEYED_ARCHIVE_OBJECT_LIMIT)
+    .default(DEFAULT_KEYED_ARCHIVE_OBJECT_LIMIT),
 });
 const linkSchema = z.strictObject({
   source: z.int().nonnegative().nullable(),

@@ -52,6 +52,7 @@ const inspect = (bundlePath: string, parameters: Record<string, unknown>) =>
   });
 
 it.each([
+  [undefined, "missing_argument", "relative to the active app bundle"],
   [".", "invalid_format", "relative to the active app bundle"],
   ["Contents/../Model.plist", "invalid_format", "canonical relative"],
   ["Contents//Model.plist", "invalid_format", "canonical relative"],
@@ -61,9 +62,10 @@ it.each([
   "reports caller-selected archive path %j as invalid input",
   async (path, reason, message) => {
     const root = await bundle();
-    const rejected = await inspect(root, { path }).catch(
-      (cause: unknown) => cause,
-    );
+    const rejected = await inspect(
+      root,
+      path === undefined ? {} : { path },
+    ).catch((cause: unknown) => cause);
     expect(rejected).toBeInstanceOf(AnalysisInputError);
     expect(rejected).toMatchObject({
       issues: [
@@ -74,6 +76,9 @@ it.each([
         },
       ],
     });
+    const projected = projectAnalysisError(asAnalysisError(rejected));
+    expect(projected.recovery).toBeUndefined();
+    expect(projected.remediation.action).toContain("inspect_artifact");
   },
 );
 
