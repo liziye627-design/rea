@@ -439,6 +439,11 @@ export const documentationSections = [
         route: "/firmware-vector-tables",
       },
       {
+        text: "Firmware timers, interrupt controllers, and watchdogs",
+        source: "guides/firmware/firmware-timers-and-watchdogs.md",
+        route: "/firmware-timers-and-watchdogs",
+      },
+      {
         text: "Android OTA update payloads",
         source: "guides/firmware/android-ota-payload.md",
         route: "/android-ota-payload",

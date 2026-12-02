@@ -5,7 +5,12 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareTimersAndWatchdogsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareTimersAndWatchdogsSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
+import {
+  firmwareTimersAndWatchdogsReportSchema,
+  rewriteFirmwareTimersAndWatchdogsInputSchema,
+} from "../../domain/firmware/firmwareTimersAndWatchdogs.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
 import { peImportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/peImportsSummarySchema.js";
@@ -670,6 +675,50 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "rewrite_firmware_timers_and_watchdogs",
+    availability: "standalone",
+    cli: true,
+    ...toolContractMetadata(
+      "rewrite_firmware_timers_and_watchdogs",
+      evidenceEffects,
+    ),
+    kind: "native-provider",
+    description:
+      "Decode bare-metal ARM Cortex-M SysTick (SYST_CSR/RVR/CVR at 0xE000E010), NVIC (ISER/ICER/IPR) and SCB->AIRCR priority grouping, RISC-V CLINT/ACLINT MTIMER (mtimecmp/mtime), mie/mstatus CSRs and PLIC priority/enable/threshold registers, and hardware watchdog unlock/prescaler/reload/kick sequences from a local firmware binary at an explicit base_address, audit hardware anomalies (24-bit RVR overflow or zero reload, invalid 0x05FA AIRCR VECTKEY, RV32 non-atomic 64-bit mtimecmp race, un-unlocked watchdog register writes, zero-priority enabled PLIC IRQs), and lift them into C11 and #![no_std] Embedded Rust without opening a session or executing code. Optional core_clock_hz and watchdog_clock_hz derive tick_hz, period_us, and timeout_ms (left null when omitted); optional svd_xml resolves IRQ names and vendor watchdog peripherals within max_svd_xml_nodes and max_svd_expanded_chars. Complete detail returns generated_sources and all records inline; summary (or omitted detail over the agent result budget) retains complete Evidence for inspect_analysis_view kind firmware-timers-and-watchdogs (collections timers, interrupt_channels, watchdogs, anomalies) or evidence-json.",
+    inputSchema: rewriteFirmwareTimersAndWatchdogsInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareTimersAndWatchdogsReportSchema,
+      firmwareTimersAndWatchdogsSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Decode Cortex-M SysTick, NVIC IRQs, and IWDG watchdog and lift to C11 and Rust",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "arm-thumb",
+          base_address: "0x08000000",
+          core_clock_hz: 72000000,
+          watchdog_clock_hz: 32000,
+          target_language: "both",
+        },
+      },
+      {
+        title:
+          "Decode RISC-V CLINT mtimecmp and PLIC IRQs and return a bounded summary",
+        input: {
+          path: "/artifacts/riscv_rtos.bin",
+          architecture: "riscv32",
+          base_address: "0x80000000",
+          target_language: "rust",
           detail: "summary",
         },
       },

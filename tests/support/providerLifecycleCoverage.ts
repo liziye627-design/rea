@@ -1393,6 +1393,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-timers-and-watchdogs": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareTimersAndWatchdogsMcpCli.test.ts",
+        "decodes ARM SysTick/NVIC/IWDG and RISC-V CLINT/PLIC sequences and lifts to C11 and Rust with CLI and advertised MCP parity",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/timersAndWatchdogs/FirmwareTimersAndWatchdogsProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareTimersAndWatchdogsService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-harmony-application": inProcess(
     covered(
       test(

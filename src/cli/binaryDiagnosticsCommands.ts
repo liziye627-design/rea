@@ -695,4 +695,73 @@ export const registerBinaryDiagnosticsCommands = (
       "rea-firmware-vector-table",
     ),
   );
+  registerContractCommand(
+    cli,
+    logger,
+    contract("rewrite_firmware_timers_and_watchdogs"),
+    {
+      description:
+        "Decode ARM SysTick/NVIC/AIRCR, RISC-V CLINT/PLIC/mie, and hardware watchdogs and lift to C11 and Rust",
+      positionals: ["path"],
+      callerPaths: ["path"],
+      evidenceDelivery: true,
+      fields: {
+        path: { description: "Local bare-metal firmware binary" },
+        architecture: {
+          description: "Target ISA: arm-thumb, arm-a32, riscv32, or riscv64",
+        },
+        base_address: {
+          description: "Load base hex address for file offset 0",
+        },
+        target_language: {
+          description: "Synthesized language: c11, rust, or both",
+        },
+        core_clock_hz: {
+          description:
+            "Optional timer reference frequency in Hz for tick_hz/period_us derivation",
+        },
+        watchdog_clock_hz: {
+          description:
+            "Optional watchdog clock frequency in Hz for timeout_ms derivation",
+        },
+        clint_base_address: {
+          description: "RISC-V CLINT base address (default 0x02000000)",
+        },
+        plic_base_address: {
+          description: "RISC-V PLIC base address (default 0x0c000000)",
+        },
+        scan_offset: {
+          description: "Instruction scan start byte offset in the file",
+        },
+        max_scan_bytes: {
+          description: "Maximum instruction bytes examined from scan_offset",
+        },
+        max_items: {
+          description:
+            "Maximum reconstructed timer, IRQ, watchdog, and anomaly records admitted",
+        },
+        max_representation_bytes: {
+          description: "Maximum synthesized C11 and Rust source bytes",
+        },
+        svd_xml: {
+          description:
+            "Optional CMSIS-SVD XML text for IRQ names and watchdog peripherals",
+        },
+        max_svd_xml_nodes: {
+          description: "Maximum XML nodes admitted when parsing svd_xml",
+        },
+        max_svd_expanded_chars: {
+          description: "Maximum expanded XML entity characters in svd_xml",
+        },
+        max_file_bytes: { description: "Maximum input file size in bytes" },
+      },
+    },
+    deliverWithService(
+      async () =>
+        (
+          await import("../composition/binaryDiagnostics/firmwareTimersAndWatchdogs.js")
+        ).createFirmwareTimersAndWatchdogsService(),
+      "rea-firmware-timers-and-watchdogs",
+    ),
+  );
 };

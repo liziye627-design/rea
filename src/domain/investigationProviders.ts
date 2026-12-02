@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_TIMERS_AND_WATCHDOGS_PROVIDER = Object.freeze({
+  id: "rea-firmware-timers-and-watchdogs",
+  name: "REA firmware timers, interrupt controller, and watchdog rewriter",
+  version: "1",
+} as const);
