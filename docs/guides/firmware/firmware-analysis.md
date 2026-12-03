@@ -12,7 +12,11 @@ select a returned ELF separately for supported Ghidra analysis. For bare-metal
 ARM M-profile and RISC-V images with a known load base, use
 [`inspect_firmware_vector_table`](firmware-vector-tables.md) to decode system
 exception vectors, external IRQ handler addresses, and optional CMSIS-SVD
-interrupt bindings without opening a session.
+interrupt bindings, and
+[`rewrite_firmware_startup_and_linker`](firmware-startup-and-linker.md) to
+reconstruct `crt0` / `Reset_Handler` `.data` and `.bss` initialization loops
+into GNU LD / Cargo `memory.x` linker scripts and C11 / `#![no_std]` Rust
+startup routines without opening a session.
 
 On Linux, Binwalk and Unblob run as REA-owned processes and require a
 procps-compatible system `ps`; see the shared

@@ -58,6 +58,7 @@ export const AGENT_BUDGET_OPERATIONS = [
   "procedure_pseudo_code",
   "procedure_references",
   "resolve_containing_procedure",
+  "rewrite_firmware_startup_and_linker",
   "search_procedures",
   "search_strings",
   "trace_android_references",

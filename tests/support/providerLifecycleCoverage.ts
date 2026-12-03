@@ -1393,6 +1393,24 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
       ),
     ),
   ),
+  "rea-firmware-startup-and-linker": inProcess(
+    covered(
+      test(
+        "tests/boundary/mcp/firmwareStartupAndLinkerMcpCli.test.ts",
+        "decodes ARM Thumb and RISC-V crt0 startup loops and synthesizes GNU LD, Cargo memory.x, C11, and Rust with CLI and advertised MCP parity",
+      ),
+    ),
+    covered(
+      test(
+        "src/firmware/startupAndLinker/FirmwareStartupAndLinkerProvider.test.ts",
+        "returns typed resource, integrity, and cancellation failures",
+      ),
+      test(
+        "src/application/binaryDiagnostics/FirmwareStartupAndLinkerService.test.ts",
+        "retains completed Evidence and caller selections on late cancellation",
+      ),
+    ),
+  ),
   "rea-harmony-application": inProcess(
     covered(
       test(

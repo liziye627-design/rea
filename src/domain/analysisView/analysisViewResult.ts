@@ -72,6 +72,11 @@ import {
   espNvsViewRequestSchema,
 } from "./espNvsView.js";
 import {
+  firmwareStartupAndLinkerSummarySchema,
+  firmwareStartupAndLinkerViewItemsSchema,
+  firmwareStartupAndLinkerViewRequestSchema,
+} from "./firmwareStartupAndLinkerView.js";
+import {
   firmwareVectorTableSummarySchema,
   firmwareVectorTableViewItemsSchema,
   firmwareVectorTableViewRequestSchema,
@@ -242,6 +247,7 @@ import { desktopApplicationSummaryViewResultSchema } from "./summarySchemas/desk
 import { devicetreeSummaryViewResultSchema } from "./summarySchemas/devicetreeSummarySchema.js";
 import { evtxArchiveSummaryViewResultSchema } from "./summarySchemas/evtxArchiveSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "./summarySchemas/espNvsSummarySchema.js";
+import { firmwareStartupAndLinkerSummaryViewResultSchema } from "./summarySchemas/firmwareStartupAndLinkerSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "./summarySchemas/firmwareVectorTableSummarySchema.js";
 import { labviewArtifactSummaryViewResultSchema } from "./summarySchemas/labviewArtifactSummarySchema.js";
 import {
@@ -375,6 +381,7 @@ export {
   desktopApplicationSummaryViewResultSchema,
   devicetreeSummaryViewResultSchema,
   espNvsSummaryViewResultSchema,
+  firmwareStartupAndLinkerSummaryViewResultSchema,
   firmwareVectorTableSummaryViewResultSchema,
   labviewArtifactSummaryViewResultSchema,
   elfDependenciesSummaryViewResultSchema,
@@ -842,6 +849,7 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     devicetreeSummaryViewResultSchema,
     evtxArchiveSummaryViewResultSchema,
     espNvsSummaryViewResultSchema,
+    firmwareStartupAndLinkerSummaryViewResultSchema,
     firmwareVectorTableSummaryViewResultSchema,
     labviewArtifactSummaryViewResultSchema,
     uefiFirmwareSummaryViewResultSchema,
@@ -925,6 +933,14 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     view: firmwareVectorTableViewRequestSchema,
     vector_table: firmwareVectorTableSummarySchema,
     items: firmwareVectorTableViewItemsSchema,
+  }),
+  z.strictObject({
+    ...viewResultBase,
+    kind: z.literal("firmware-startup-and-linker"),
+    parent_operation: z.literal("rewrite_firmware_startup_and_linker"),
+    view: firmwareStartupAndLinkerViewRequestSchema,
+    startup_and_linker: firmwareStartupAndLinkerSummarySchema,
+    items: firmwareStartupAndLinkerViewItemsSchema,
   }),
   z.strictObject({
     ...viewResultBase,

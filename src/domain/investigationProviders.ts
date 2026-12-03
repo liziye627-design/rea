@@ -277,3 +277,9 @@ export const FIRMWARE_VECTOR_TABLE_PROVIDER = Object.freeze({
   name: "REA firmware vector table decoder",
   version: "1",
 } as const);
+
+export const FIRMWARE_STARTUP_AND_LINKER_PROVIDER = Object.freeze({
+  id: "rea-firmware-startup-and-linker",
+  name: "REA firmware startup and linker script rewriter",
+  version: "1",
+} as const);

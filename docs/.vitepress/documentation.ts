@@ -359,6 +359,11 @@ export const documentationSections = [
         route: "/ubi-images",
       },
       guideAtRoute("Flattened devicetree inspection", "/devicetree"),
+      {
+        text: "Bare-metal startup and linker script reconstruction",
+        source: "guides/firmware/firmware-startup-and-linker.md",
+        route: "/firmware-startup-and-linker",
+      },
       guideAtRoute("ESP flash images", "/esp-flash-image"),
       {
         text: "ESP-IDF NVS partitions",

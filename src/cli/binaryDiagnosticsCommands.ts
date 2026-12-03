@@ -677,4 +677,63 @@ export const registerBinaryDiagnosticsCommands = (
       "rea-firmware-vector-table",
     ),
   );
+  registerContractCommand(
+    cli,
+    logger,
+    contract("rewrite_firmware_startup_and_linker"),
+    {
+      description:
+        "Decode bare-metal crt0/Reset_Handler .data/.bss startup loops and synthesize GNU LD / Cargo memory.x linker scripts plus C11/Rust startup code without executing firmware",
+      ...singleCallerPath,
+      evidenceDelivery: true,
+      fields: {
+        path: { description: "Local bare-metal firmware binary or flash dump" },
+        architecture: {
+          description:
+            "Instruction set: arm-thumb, arm-a32, riscv32, or riscv64",
+        },
+        base_address: {
+          description: "Hex load base address for file offset 0",
+        },
+        scan_offset: {
+          description: "Instruction-aligned byte offset where decoding begins",
+        },
+        flash_size_bytes: {
+          description:
+            "Optional Flash size in bytes for synthesized linker scripts",
+        },
+        sram_size_bytes: {
+          description:
+            "Optional SRAM size in bytes for synthesized linker scripts",
+        },
+        target_language: {
+          description:
+            "Startup source language to synthesize: c11, rust, both, or none",
+        },
+        linker_format: {
+          description:
+            "Linker script format to synthesize: gnu_ld, cargo_memory_x, both, or none",
+        },
+        max_scan_bytes: {
+          description: "Maximum instruction stream bytes to scan",
+        },
+        max_items: {
+          description:
+            "Maximum startup loops, memory regions, writes, and anomalies",
+        },
+        max_representation_bytes: {
+          description:
+            "Maximum report and synthesized source UTF-8 representation bytes",
+        },
+        max_file_bytes: { description: "Maximum input file size in bytes" },
+      },
+    },
+    deliverWithService(
+      async () =>
+        (
+          await import("../composition/binaryDiagnostics/firmwareStartupAndLinker.js")
+        ).createFirmwareStartupAndLinkerService(),
+      "rea-firmware-startup-and-linker",
+    ),
+  );
 };

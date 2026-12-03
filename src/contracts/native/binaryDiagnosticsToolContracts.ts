@@ -5,7 +5,12 @@ import {
 import { binaryLayoutSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/binaryLayoutSummarySchema.js";
 import { devicetreeSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/devicetreeSummarySchema.js";
 import { espNvsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/espNvsSummarySchema.js";
+import { firmwareStartupAndLinkerSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareStartupAndLinkerSummarySchema.js";
 import { firmwareVectorTableSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/firmwareVectorTableSummarySchema.js";
+import {
+  firmwareStartupAndLinkerReportSchema,
+  rewriteFirmwareStartupAndLinkerInputSchema,
+} from "../../domain/firmware/firmwareStartupAndLinker.js";
 import { elfDependenciesSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/elfDependenciesSummarySchema.js";
 import { nativeExportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/nativeExportsSummarySchema.js";
 import { peImportsSummaryViewResultSchema } from "../../domain/analysisView/summarySchemas/peImportsSummarySchema.js";
@@ -670,6 +675,52 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
           path: "/artifacts/firmware.bin",
           architecture: "armv7-m",
           base_address: "0x08000000",
+          detail: "summary",
+        },
+      },
+    ],
+  },
+  {
+    name: "rewrite_firmware_startup_and_linker",
+    availability: "standalone",
+    cli: true,
+    ...toolContractMetadata(
+      "rewrite_firmware_startup_and_linker",
+      evidenceEffects,
+    ),
+    kind: "native-provider",
+    description:
+      "Decode bare-metal crt0/Reset_Handler/.init startup routines (ARM Thumb/A32 InitialSP, Reset_Handler, SCB->VTOR, SCB->CPACR CP10/CP11 FPU enablement, and RISC-V sp/gp/mtvec/mstatus.FS setup plus .data LMA->VMA copy and .bss zero-fill loops) from a local firmware binary at an explicit base_address, audit startup hazards (misaligned or out-of-SRAM InitialSP, overlapping .data LMA/VMA spans, unaligned word loop bounds, FPU instructions before CPACR/mstatus.FS enablement, misaligned VTOR), and synthesize GNU LD memory.ld, Cargo no_std memory.x, C11 Reset_Handler/_start, and #![no_std] Rust startup code without opening a session or executing target code. Pass target_language or linker_format as none (or detail: summary) to avoid emitting unneeded code/scripts and conserve context tokens; complete Evidence remains inspectable via inspect_analysis_view kind firmware-startup-and-linker (collections section_loops, memory_regions, early_hardware_writes, anomalies).",
+    inputSchema: rewriteFirmwareStartupAndLinkerInputSchema.extend({
+      detail: analysisDetailSchema,
+    }),
+    outputSchema: analysisDetailOutputSchemaOf(
+      firmwareStartupAndLinkerReportSchema,
+      firmwareStartupAndLinkerSummaryViewResultSchema,
+    ),
+    examples: [
+      {
+        title:
+          "Reconstruct STM32 Cortex-M4 Reset_Handler .data/.bss loops into memory.ld, memory.x, C11, and Rust",
+        input: {
+          path: "/artifacts/firmware.bin",
+          architecture: "arm-thumb",
+          base_address: "0x08000000",
+          flash_size_bytes: 524288,
+          sram_size_bytes: 131072,
+          target_language: "both",
+          linker_format: "both",
+        },
+      },
+      {
+        title:
+          "Inspect RISC-V _start memory layout and hazards with zero generated-code tokens",
+        input: {
+          path: "/artifacts/riscv_boot.bin",
+          architecture: "riscv32",
+          base_address: "0x80000000",
+          target_language: "none",
+          linker_format: "cargo_memory_x",
           detail: "summary",
         },
       },
