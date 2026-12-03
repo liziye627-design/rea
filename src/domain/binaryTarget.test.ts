@@ -24,6 +24,7 @@ describe("executable header parsing", () => {
     [elf(2, 2, 183), "elf", "arm64"],
     [elf(1, 1, 164), "elf", "hexagon"],
     [elf(1, 1, 94), "elf", "xtensa"],
+    [elf(1, 1, 105), "elf", "msp430"],
     [thinMach(0xfeedfacf, 0x0100000c), "mach-o", "arm64"],
     [thinMach(0xcefaedfe, 0x01000007), "mach-o", "x86_64"],
     [thinMach(0xcefaedfe, 0x0200000c), "mach-o", "arm64_32"],
@@ -112,6 +113,9 @@ describe("executable header parsing", () => {
       fat([], 2),
       "FAT table is truncated: the file has 8 bytes and the FAT table needs 48",
     ],
+    // EM_MSP430 is ELF32 little-endian only; ELF64 and big-endian headers are rejected.
+    [elf(2, 1, 105), "unsupported ELF architecture: e_machine 105"],
+    [elf(1, 2, 105), "unsupported ELF architecture: e_machine 105"],
     // A FAT table declaring only unsupported CPU types has nothing to select.
     [fat([0x00000012]), "FAT binary declares no supported Mach-O architecture"],
     [pe(0xffff), "unsupported PE architecture (COFF machine 0xffff)"],
